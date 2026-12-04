@@ -1,6 +1,6 @@
 -- Technik-Tricks für F1-Autos (CSP-Auto-Physik-Script, Modul): Quali-Modus, F-Duct, Test T1.
 -- Wird von tools/technik_script.py als Block in das script.lua der data.acd eingebettet
--- (Markierung "-- [technik] BEGIN/END", lokales Modul __technik, eigener Hook auf script.update/reset;
+-- (eigene Markierungszeilen mit Präfix technik-block, lokales Modul __technik, eigener Hook auf script.update/reset;
 -- läuft damit neben dem Hook von mechanical-failures/tools/install.py, dort heißt das Modul __failures).
 -- Konfiguration: technik.ini im Datenordner des Autos. Fehlt die Datei oder ein Abschnitt, passiert nichts.
 --

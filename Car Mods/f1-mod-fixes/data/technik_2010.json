@@ -1,0 +1,168 @@
+{
+ "_hinweis": "F-Duct 2010 per Script (Weg A in PLAN_technik.md Phase 4): Heckflügel verliert Widerstand und Abtrieb, wenn Gas >= 95 %, Lenkwinkel klein und Tempo >= 200 km/h. Stufe 1: nur McLaren und Sauber (Saisonbeginn), Stufe 2: alle außer HRT, Virgin, Lotus (ab Mitte der Saison). Flügelindizes sind unbekannt: der Installer erkennt Heckflügel nach NAME in aero.ini (REAR im Namen, ohne Diffusor/Boden/Monkey/Finne) und zeigt sie im Trockenlauf; Gegenprobe: README nennt WING_3 und WING_7 als Heckflügel des McLaren (nur CD angefasst). Cimmerian-Varianten (_cod, _s2) werden wie ihr Team behandelt.",
+ "_kalibrierung": "cd_faktor 0.90 und cl_faktor 0.85 sind STARTWERTE (Schätzung). Ziel: Topspeed plus 5 bis 6 km/h gegenüber ohne F-Duct (Auto123, Top Gear NL laut README), mit tools/topspeed.py prüfen. Danach den Basis-Luftwiderstand der Teams so anheben, dass die Rundenzeit auf der Referenzstrecke gleich bleibt (der Vorteil steckt schon im Quali-Abstand). Hinweis: topspeed.py rechnet die Script-Faktoren nicht mit, dafür CD_GAIN vorübergehend von Hand mit den Faktoren multiplizieren oder im Spiel messen. cim_2010_williams hat ein anderes Aero-Modell, dort taugt topspeed.py nicht.",
+ "satz": "2010",
+ "quelle": "cim_2010",
+ "f_duct_standard": {
+  "fluegel": "auto",
+  "cd_faktor": 0.9,
+  "cl_faktor": 0.85,
+  "min_kmh": 200,
+  "gas_min": 0.95,
+  "lenk_max": 15,
+  "_hinweis": "Schätzung: cd/cl und lenk_max (Grad Lenkradwinkel) sind Startwerte"
+ },
+ "autos": {
+  "cim_2010_ferrari": {
+   "team": "ferrari",
+   "stufen": {
+    "2": {
+     "f_duct": true
+    }
+   }
+  },
+  "cim_2010_ferrari_cod": {
+   "team": "ferrari",
+   "stufen": {
+    "2": {
+     "f_duct": true
+    }
+   }
+  },
+  "cim_2010_forceindia": {
+   "team": "forceindia",
+   "stufen": {
+    "2": {
+     "f_duct": true
+    }
+   }
+  },
+  "cim_2010_hrt": {
+   "team": "hrt",
+   "stufen": {
+    "1": {
+     "f_duct": false,
+     "_hinweis": "neues Team, kein F-Duct"
+    }
+   }
+  },
+  "cim_2010_lotus": {
+   "team": "lotus",
+   "stufen": {
+    "1": {
+     "f_duct": false,
+     "_hinweis": "neues Team, kein F-Duct"
+    }
+   }
+  },
+  "cim_2010_mclaren": {
+   "team": "mclaren",
+   "stufen": {
+    "1": {
+     "f_duct": true,
+     "_hinweis": "Achtung Doppelzählung: McLaren hat den F-Duct schon fest im Auto (Heckflügel-CD_GAIN x0.81, README 2026-11-04). Vor dem Einbau auf x0.94 wie die anderen Teams zurücksetzen und neu kalibrieren."
+    },
+    "2": {
+     "f_duct": true
+    }
+   }
+  },
+  "cim_2010_mclaren_cod": {
+   "team": "mclaren",
+   "stufen": {
+    "1": {
+     "f_duct": true,
+     "_hinweis": "Achtung Doppelzählung: McLaren hat den F-Duct schon fest im Auto (Heckflügel-CD_GAIN x0.81, README 2026-11-04). Vor dem Einbau auf x0.94 wie die anderen Teams zurücksetzen und neu kalibrieren."
+    },
+    "2": {
+     "f_duct": true
+    }
+   }
+  },
+  "cim_2010_mercedes": {
+   "team": "mercedes",
+   "stufen": {
+    "2": {
+     "f_duct": true
+    }
+   }
+  },
+  "cim_2010_redbull": {
+   "team": "redbull",
+   "stufen": {
+    "2": {
+     "f_duct": true
+    }
+   }
+  },
+  "cim_2010_redbull_cod": {
+   "team": "redbull",
+   "stufen": {
+    "2": {
+     "f_duct": true
+    }
+   }
+  },
+  "cim_2010_renault": {
+   "team": "renault",
+   "stufen": {
+    "2": {
+     "f_duct": true
+    }
+   }
+  },
+  "cim_2010_sauber": {
+   "team": "sauber",
+   "stufen": {
+    "1": {
+     "f_duct": true
+    },
+    "2": {
+     "f_duct": true
+    }
+   }
+  },
+  "cim_2010_tororosso": {
+   "team": "tororosso",
+   "stufen": {
+    "2": {
+     "f_duct": true
+    }
+   }
+  },
+  "cim_2010_virgin": {
+   "team": "virgin",
+   "stufen": {
+    "1": {
+     "f_duct": false,
+     "_hinweis": "neues Team, kein F-Duct"
+    }
+   }
+  },
+  "cim_2010_virgin_s2": {
+   "team": "virgin",
+   "stufen": {
+    "1": {
+     "f_duct": false,
+     "_hinweis": "neues Team, kein F-Duct"
+    }
+   }
+  },
+  "cim_2010_williams": {
+   "team": "williams",
+   "stufen": {
+    "2": {
+     "f_duct": true
+    }
+   }
+  },
+  "cim_2010_williams_s2": {
+   "team": "williams",
+   "stufen": {
+    "2": {
+     "f_duct": true
+    }
+   }
+  }
+ }
+}

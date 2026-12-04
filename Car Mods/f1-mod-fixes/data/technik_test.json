@@ -1,0 +1,23 @@
+{
+ "_hinweis": "Testkonfiguration für T1 (läuft ein Auto-Script bei KI-Autos?), Anleitung in TEST_technik.md. Stufe 1: +250 PS nur für KI-Autos, Stufe 2: +250 PS für alle (Gegenprobe, Spieler spürt es auch), Stufe 3: Test aus. Nur zum Testen, 250 PS sind absichtlich weit über jedem echten Wert.",
+ "satz": "test",
+ "quelle": "cim_2008_bmw_sauber",
+ "autos": {
+  "cim_2008_bmw_sauber": {
+   "team": "BMW Sauber 2008",
+   "stufen": {
+    "1": {
+     "test_ps": 250,
+     "nur_ki": 1
+    },
+    "2": {
+     "test_ps": 250,
+     "nur_ki": 0
+    },
+    "3": {
+     "test_ps": 0
+    }
+   }
+  }
+ }
+}

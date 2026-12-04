@@ -19,25 +19,25 @@
   },
   "williams": {
    "ordner": "f1_2003_williams",
-   "abstand": 0.27,
+   "abstand": 0.48,
    "ps": 940,
    "_motor": "BMW P83, V10 90 Grad, 3,0 l, 19200/min (hoch, 915-940 PS (BMW: über 900 bhp; Grand Prix Engines: 940 PS = 927 bhp bei 19000/min))"
   },
   "mclaren": {
    "ordner": "f1_2003_mclaren",
-   "abstand": 0.54,
+   "abstand": 0.82,
    "ps": 900,
    "_motor": "Mercedes-Benz (Ilmor) FO110M, später FO110P, V10 90 Grad (MP4-17D) (niedrig, abgeleitet: laut Forenschätzung 2003 ca. 35 hp hinter BMW; 890-910 PS)"
   },
   "renault": {
    "ordner": "f1_2003_renault",
-   "abstand": 0.53,
+   "abstand": 0.77,
    "ps": 840,
    "_motor": "Renault RS23, V10 111 Grad (Weitwinkel), 3,0 l (mittel, 815-855 PS (f1technical: über 800 bhp; AMuS: 840 PS; Saisonende angeblich über 850 PS))"
   },
   "bar": {
    "ordner": "f1_2003_bar",
-   "abstand": 1.41,
+   "abstand": 1.4,
    "ps": 890,
    "_motor": "Honda RA003E, V10 90 Grad, 3,0 l (niedrig, F1 Racing: Suzuka-Motor 900+ hp bei 19100/min; Saisonmittel geschätzt 880-900 PS)"
   },
@@ -49,25 +49,25 @@
   },
   "jaguar": {
    "ordner": "f1_2003_jaguar",
-   "abstand": 1.35,
+   "abstand": 1.03,
    "ps": 875,
    "_motor": "Cosworth CR-5, V10 90 Grad, 3,0 l (niedrig, keine Zahl für 2003 gefunden; abgeleitet aus CR-6 2004 (AMuS 840 PS, dort 40 PS unter Ferrari); 860-885 PS)"
   },
   "toyota": {
    "ordner": "f1_2003_toyota",
-   "abstand": 1.14,
+   "abstand": 1.38,
    "ps": 885,
    "_motor": "Toyota RVX-03, V10 90 Grad, 3,0 l (niedrig, keine Zahl für 2003 gefunden; abgeleitet aus Stellung 2002 und 2004 (2004 auf Ferrari-Niveau); 870-900 PS)"
   },
   "jordan": {
    "ordner": "f1_2003_jordan",
-   "abstand": 2.1,
+   "abstand": 2.13,
    "ps": 865,
    "_motor": "Ford RS1 (Cosworth, Basis CR-3), V10 72 Grad (niedrig, Forenaussage: mindestens 50 hp hinter Ferrari; 850-870 PS)"
   },
   "minardi": {
    "ordner": "f1_2003_minardi",
-   "abstand": 4.31,
+   "abstand": 3.94,
    "ps": 835,
    "_motor": "Cosworth CR-3 (Kundenmotor, Stand 2001/2002), V10 72 Grad (niedrig, abgeleitet aus CR-3L 2004 (AMuS 800 PS, 80 PS unter Ferrari); 820-845 PS)"
   }

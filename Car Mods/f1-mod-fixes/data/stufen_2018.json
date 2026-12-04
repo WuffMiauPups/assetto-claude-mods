@@ -1,0 +1,222 @@
+{
+ "_quelle": "F1DB (CC BY 4.0), tools/stufen_bauen.py. Schätzung. Motor-Ausbaustufen ab Kanada (Honda Spec 2, Ferrari). Stufe 1 = Runden 1 bis 6, Stufe 2 = Runden 7 (canada, 2018-06-10) bis Saisonende. Abstand je Stufe = Median der Rennen (Q1/Q2, wo vorhanden) zum besten Team der Stufe, in Prozent; maßgeblich ist die Änderung gegenüber dem Saisonabstand, auf den das Auto eingestellt ist. Mindestens 5 Rennen je Seite, Änderungen unter 0.1 Prozentpunkten zählen als 0. Umrechnung wie team_staerke.py (0,85 s je Prozent, s_pro_prozent_leistung 0.16). Faktoren gelten gegenüber dem Stand der Autos (Saisonwert), siehe .basis in saison_stufen.py.",
+ "satz": "2018",
+ "jahr": 2018,
+ "stichtag_runde": 7,
+ "hebel": "leistung",
+ "stufen": {
+  "1": {
+   "rss_formula_hybrid_2018_ferrari": {
+    "leistung": 1.0
+   },
+   "rss_formula_hybrid_2018_mercedes": {
+    "leistung": 0.9864
+   },
+   "rss_formula_hybrid_2018_redbull": {
+    "leistung": 1.0
+   },
+   "rss_formula_hybrid_2018_haas": {
+    "leistung": 1.0
+   },
+   "rss_formula_hybrid_2018_renault": {
+    "leistung": 1.0094
+   },
+   "rss_formula_hybrid_2018_forceindia": {
+    "leistung": 1.0
+   },
+   "rss_formula_hybrid_2018_sauber": {
+    "leistung": 0.9491
+   },
+   "rss_formula_hybrid_2018_tororosso": {
+    "leistung": 0.9884
+   },
+   "rss_formula_hybrid_2018_mclaren": {
+    "leistung": 1.0223
+   },
+   "rss_formula_hybrid_2018_williams": {
+    "leistung": 1.0
+   }
+  },
+  "2": {
+   "rss_formula_hybrid_2018_ferrari": {
+    "leistung": 1.0
+   },
+   "rss_formula_hybrid_2018_mercedes": {
+    "leistung": 1.0
+   },
+   "rss_formula_hybrid_2018_redbull": {
+    "leistung": 1.0086
+   },
+   "rss_formula_hybrid_2018_haas": {
+    "leistung": 1.0
+   },
+   "rss_formula_hybrid_2018_renault": {
+    "leistung": 1.0
+   },
+   "rss_formula_hybrid_2018_forceindia": {
+    "leistung": 1.0
+   },
+   "rss_formula_hybrid_2018_sauber": {
+    "leistung": 1.0091
+   },
+   "rss_formula_hybrid_2018_tororosso": {
+    "leistung": 1.0
+   },
+   "rss_formula_hybrid_2018_mclaren": {
+    "leistung": 1.0
+   },
+   "rss_formula_hybrid_2018_williams": {
+    "leistung": 1.0
+   }
+  }
+ },
+ "teams": {
+  "ferrari": {
+   "ordner": "rss_formula_hybrid_2018_ferrari",
+   "f1db": "ferrari",
+   "rennen_stufe1": 6,
+   "rennen_stufe2": 15,
+   "rennen_saison": 21,
+   "abstand_saison_prozent": 0.0,
+   "abstand_stufe1_prozent": 0.0,
+   "abstand_stufe2_prozent": 0.004,
+   "aenderung_stufe1_pp": 0.0,
+   "faktor_stufe1": 1.0,
+   "aenderung_stufe2_pp": 0.0,
+   "faktor_stufe2": 1.0
+  },
+  "mercedes": {
+   "ordner": "rss_formula_hybrid_2018_mercedes",
+   "f1db": "mercedes",
+   "rennen_stufe1": 6,
+   "rennen_stufe2": 15,
+   "rennen_saison": 21,
+   "abstand_saison_prozent": 0.097,
+   "abstand_stufe1_prozent": 0.311,
+   "abstand_stufe2_prozent": 0.0,
+   "aenderung_stufe1_pp": 0.214,
+   "faktor_stufe1": 0.9864,
+   "gesamtleistung_stufe1": 0.9886,
+   "aenderung_stufe2_pp": 0.0,
+   "faktor_stufe2": 1.0
+  },
+  "redbull": {
+   "ordner": "rss_formula_hybrid_2018_redbull",
+   "f1db": "red-bull",
+   "rennen_stufe1": 6,
+   "rennen_stufe2": 15,
+   "rennen_saison": 21,
+   "abstand_saison_prozent": 0.49,
+   "abstand_stufe1_prozent": 0.537,
+   "abstand_stufe2_prozent": 0.356,
+   "aenderung_stufe1_pp": 0.0,
+   "faktor_stufe1": 1.0,
+   "aenderung_stufe2_pp": -0.133,
+   "faktor_stufe2": 1.0086,
+   "gesamtleistung_stufe2": 1.0071
+  },
+  "haas": {
+   "ordner": "rss_formula_hybrid_2018_haas",
+   "f1db": "haas",
+   "rennen_stufe1": 6,
+   "rennen_stufe2": 15,
+   "rennen_saison": 21,
+   "abstand_saison_prozent": 1.227,
+   "abstand_stufe1_prozent": 1.205,
+   "abstand_stufe2_prozent": 1.14,
+   "aenderung_stufe1_pp": 0.0,
+   "faktor_stufe1": 1.0,
+   "aenderung_stufe2_pp": 0.0,
+   "faktor_stufe2": 1.0
+  },
+  "renault": {
+   "ordner": "rss_formula_hybrid_2018_renault",
+   "f1db": "renault",
+   "rennen_stufe1": 6,
+   "rennen_stufe2": 15,
+   "rennen_saison": 21,
+   "abstand_saison_prozent": 1.286,
+   "abstand_stufe1_prozent": 1.14,
+   "abstand_stufe2_prozent": 1.328,
+   "aenderung_stufe1_pp": -0.146,
+   "faktor_stufe1": 1.0094,
+   "gesamtleistung_stufe1": 1.0077,
+   "aenderung_stufe2_pp": 0.0,
+   "faktor_stufe2": 1.0
+  },
+  "forceindia": {
+   "ordner": "rss_formula_hybrid_2018_forceindia",
+   "f1db": "force-india",
+   "rennen_stufe1": 6,
+   "rennen_stufe2": 15,
+   "rennen_saison": 21,
+   "abstand_saison_prozent": 1.404,
+   "abstand_stufe1_prozent": 1.498,
+   "abstand_stufe2_prozent": 1.336,
+   "aenderung_stufe1_pp": 0.0,
+   "faktor_stufe1": 1.0,
+   "aenderung_stufe2_pp": 0.0,
+   "faktor_stufe2": 1.0
+  },
+  "sauber": {
+   "ordner": "rss_formula_hybrid_2018_sauber",
+   "f1db": "sauber",
+   "rennen_stufe1": 6,
+   "rennen_stufe2": 15,
+   "rennen_saison": 21,
+   "abstand_saison_prozent": 1.547,
+   "abstand_stufe1_prozent": 2.348,
+   "abstand_stufe2_prozent": 1.404,
+   "aenderung_stufe1_pp": 0.801,
+   "faktor_stufe1": 0.9491,
+   "gesamtleistung_stufe1": 0.9575,
+   "aenderung_stufe2_pp": -0.143,
+   "faktor_stufe2": 1.0091,
+   "gesamtleistung_stufe2": 1.0076
+  },
+  "tororosso": {
+   "ordner": "rss_formula_hybrid_2018_tororosso",
+   "f1db": "toro-rosso",
+   "rennen_stufe1": 6,
+   "rennen_stufe2": 15,
+   "rennen_saison": 21,
+   "abstand_saison_prozent": 1.786,
+   "abstand_stufe1_prozent": 1.966,
+   "abstand_stufe2_prozent": 1.725,
+   "aenderung_stufe1_pp": 0.18,
+   "faktor_stufe1": 0.9884,
+   "gesamtleistung_stufe1": 0.9904,
+   "aenderung_stufe2_pp": 0.0,
+   "faktor_stufe2": 1.0
+  },
+  "mclaren": {
+   "ordner": "rss_formula_hybrid_2018_mclaren",
+   "f1db": "mclaren",
+   "rennen_stufe1": 6,
+   "rennen_stufe2": 15,
+   "rennen_saison": 21,
+   "abstand_saison_prozent": 1.835,
+   "abstand_stufe1_prozent": 1.488,
+   "abstand_stufe2_prozent": 1.908,
+   "aenderung_stufe1_pp": -0.347,
+   "faktor_stufe1": 1.0223,
+   "gesamtleistung_stufe1": 1.0184,
+   "aenderung_stufe2_pp": 0.0,
+   "faktor_stufe2": 1.0
+  },
+  "williams": {
+   "ordner": "rss_formula_hybrid_2018_williams",
+   "f1db": "williams",
+   "rennen_stufe1": 6,
+   "rennen_stufe2": 15,
+   "rennen_saison": 21,
+   "abstand_saison_prozent": 2.384,
+   "abstand_stufe1_prozent": 2.29,
+   "abstand_stufe2_prozent": 2.484,
+   "aenderung_stufe1_pp": 0.0,
+   "faktor_stufe1": 1.0,
+   "aenderung_stufe2_pp": 0.0,
+   "faktor_stufe2": 1.0
+  }
+ }
+}

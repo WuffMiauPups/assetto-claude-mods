@@ -1,5 +1,14 @@
 # Quali-Abstände 2003 und 2004 ohne Rennsprit
 
+**Entscheidung:** 2003 übernommen (Freitagssitzung, `niedrigsprit=True`). 2004 geprüft und verworfen, 2004 rechnet wie bisher mit der
+gewerteten Runde. Beleg: Williams liegt in der ersten Sitzung 0,61 s vor Ferrari (Ferrari langsamer in 9 von 15 Rennen), obwohl Ferrari
+2004 15 von 18 Rennen gewann; die Spitze fuhr diese Sitzung nicht voll. Die 2004-Tabelle unten ist nur Dokumentation, sie ist nicht im Plan.
+
+Ausgeschlossene Rennen 2003 (Median aller Autos über 3 % hinter der Bestzeit): Runde 3 Brasilien (3,9 %), 8 Kanada (7,1 %),
+10 Frankreich (7,8 %), 15 USA (3,3 %). Alle vier haben Fahrer mit über 7 bis 14 % Rückstand, also keine trockenen Rennen mit knappem
+Feld; Regen am Freitag kenne ich aus dem Gedächtnis sicher nur für Brasilien und Kanada, bei Frankreich und USA ist das nicht belegt.
+Ohne Filter lägen Williams 0,76 s und Toyota 1,83 s statt 0,48 s und 1,38 s, die Rangfolge ändert sich also deutlich.
+
 ## Problem
 
 2003 und 2004 wurde die startplatzentscheidende Runde mit Rennsprit gefahren (grob 0,3 s je 10 kg). Die bisherigen

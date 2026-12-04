@@ -42,6 +42,8 @@ Testauto `cim_2008_bmw_sauber` (hat schon ein eigenes `script.lua`, das Technik-
 | `false` auf beiden | App hat keinen Physik-Zugriff: Phase 6 und 7 entfallen, Ausweichweg zu T1 geht nicht |
 | gemischt | Strecken-abhängig (`ALLOW_APPS` in der `surfaces.ini`), nur Strecken mit Freigabe sind brauchbar, Namen der Strecken notieren |
 
+Erwartung nach der Recherche vom 2026-12-04: `true`. Laut CSP-Änderungsprotokoll 0.2.8 ist die Physik-API in Offline-Sessions mit KI erreichbar, und RARE startet bei `false` mit einer Streckenkopie `<layout>_rare` neu, die die Freigabe enthält. Ordner `content\tracks\*_rare` im Spielordner zeigen, ob RARE das getan hat. Die Mess-App `AI Mods/04-lua-behaviour` (Regenlog) schreibt denselben Wert je Session mit.
+
 ## T3: Nutzt die KI Traktionskontrolle?
 
 Vorher T1 aufräumen (`--entfernen`), sonst fahren die KI-Autos mit Zusatzleistung.

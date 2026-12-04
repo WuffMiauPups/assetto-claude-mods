@@ -524,3 +524,14 @@ Ausnahmen auf Wunsch: Ponz 2012 (`f1_2012_*`) unter `Ponz F1`, die Formula-Hybri
 
 
 `tools/brands_nach_jahr.py` setzt die Brand aller F1-Mod-Autos auf `F1 <Jahr>` (The Race Project 2026: `F1 2026 TRP`). Alte Brands in `data/brands_vorher.json`, zurück mit `--restore`. Kunos-Originale bleiben unberührt.
+
+## Technik-Tricks (2026-12-04, gebaut, nichts im Spiel getestet)
+
+Plan und Stand: `PLAN_technik.md`. Recherche: `research/technik_tricks_*.md`, maßgeblich ist `research/technik_tricks_faktencheck.md`.
+
+- **Tests zuerst:** `TEST_technik.md` beschreibt T1 (Auto-Script bei KI), T2 (Physik-Zugriff der App), T3 (TC bei KI), T4 (`ac.setWingGain`). Ergebnisse hier eintragen.
+- **Auto-Script:** `script/technik.lua` (Quali-Zusatzleistung, F-Duct, Testmodus), eingebaut mit `py -3.11 tools/technik_script.py --ac <AC> --plan data/technik_<satz>.json [--stufe N] --apply`, entfernt mit `--entfernen`. Sichert `data.acd.bak` einmalig, löst Hardlinks der Team-Autos, verträgt sich mit dem Hook von mechanical-failures. Nach `mechanical-failures\tools\install.py --pack` neu einbauen.
+- **Quali-Modus:** 2017 keiner, 2018 20 PS für Mercedes- und Ferrari-Motoren, 2019 10 PS Mercedes, 2020 bis Monza 15 PS (Stufe 1), danach keiner (Stufe 2). Werte aus `tools/quali_q3_gewinn.py` (Q3 gegen Q2 in F1DB), Schätzung.
+- **Saisonstufen aus Daten:** `tools/stufen_bauen.py --f1db <Ordner>` schreibt `data/stufen_1997.json`, `stufen_2006_cim.json`, `stufen_2019.json`; `tools/saison_stufen.py` schaltet jetzt auch Leistung. 2013, 2014 und 2018 lagen im Rauschen und sind verworfen.
+- **2003:** Abstände aus der Freitags-Session mit wenig Sprit, `data/teams_2003.json` neu gebaut, im Spielordner noch nicht angewendet. 2004 unverändert (`research/quali_sprit_2003_2004.md`).
+- **Reifenkrieg je Strecke:** untersucht und nicht gebaut (`research/reifenkrieg.md`).

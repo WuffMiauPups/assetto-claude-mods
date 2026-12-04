@@ -1,5 +1,5 @@
 {
- "_hinweis": "Testkonfiguration für T1 (läuft ein Auto-Script bei KI-Autos?), Anleitung in TEST_technik.md. Stufe 1: +250 PS nur für KI-Autos, Stufe 2: +250 PS für alle (Gegenprobe, Spieler spürt es auch), Stufe 3: Test aus. Nur zum Testen, 250 PS sind absichtlich weit über jedem echten Wert.",
+ "_hinweis": "Testkonfiguration für T1 (läuft ein Auto-Script bei KI-Autos?), Anleitung in TEST_technik.md. Stufe 1: +250 PS nur für KI-Autos, Stufe 2: +250 PS für alle (Gegenprobe, Spieler spürt es auch), Stufe 3: Test aus. Stufe 4: Test T4 (F-Duct grob, Flügelbeiwerte im Log). Nur zum Testen, 250 PS sind absichtlich weit über jedem echten Wert.",
  "satz": "test",
  "quelle": "cim_2008_bmw_sauber",
  "autos": {
@@ -8,14 +8,29 @@
    "stufen": {
     "1": {
      "test_ps": 250,
-     "nur_ki": 1
+     "nur_ki": 1,
+     "log": true
     },
     "2": {
      "test_ps": 250,
-     "nur_ki": 0
+     "nur_ki": 0,
+     "log": true
     },
     "3": {
      "test_ps": 0
+    },
+    "4": {
+     "test_ps": 0,
+     "log": true,
+     "f_duct": {
+      "fluegel": "auto",
+      "cd_faktor": 0.5,
+      "cl_faktor": 0.5,
+      "min_kmh": 150,
+      "gas_min": 0.95,
+      "lenk_max": 15
+     },
+     "_hinweis": "Test T4: Was erwartet ac.setWingGain? Absichtlich grober F-Duct (halber Heckflügel), Diagnosezeilen zeigen cd/cl des Flügels vor, während und nach dem Öffnen."
     }
    }
   }

@@ -1,6 +1,6 @@
 """Saisonstufen aus echten Quali-Daten bauen: data/stufen_<satz>.json für saison_stufen.py (Plan_technik, Phase 1).
 
-  py -3.11 stufen_bauen.py --f1db <Ordner mit f1db-*.csv> [--satz 1997 2006_cim 2013 2014 2018 2019]
+  py -3.11 stufen_bauen.py --f1db <Ordner mit f1db-*.csv> [--satz 1997 2006_cim 2019]
 
 Je Satz und Stichtag (Runde, ab der eine Regel- oder Technikänderung galt) werden die Quali-Abstände der Runden davor
 (Stufe 1) und ab dem Stichtag (Stufe 2) getrennt gerechnet. Rechnung wie quali_f1db.py (importiert `lade` und
@@ -9,8 +9,15 @@ Je Satz und Stichtag (Runde, ab der eine Regel- oder Technikänderung galt) werd
 Der Abstand jeder Stufe ist relativ zum besten Team DIESER Stufe. Maßgeblich ist die ÄNDERUNG gegenüber dem Abstand
 der ganzen Saison, denn darauf ist das Auto schon eingestellt (teams_<satz>.json, Abstände aus quali_f1db.py):
     änderung = Abstand(Stufe) - Abstand(Saison)           in Prozentpunkten, positiv = Team relativ langsamer
-Regeln: mindestens 5 Rennen je Seite und Team, sonst Faktor 1,0 in beiden Stufen; |änderung| < 0,1 Prozentpunkte
-zählt als 0 (Faktor 1,0).
+Regeln: mindestens 5 Rennen je Seite und Team, sonst Faktor 1,0 in beiden Stufen; |änderung| < 0,4 Prozentpunkte
+zählt als 0 (Faktor 1,0). Die Schwelle kommt aus einer Gegenprobe (2026-12-04, 26 Saisons 1996 bis 2021): mischt man die
+Rennen einer Saison zufällig auf zwei Hälften, schwankt der Median-Abstand eines Teams mit RMS 0,19 und in 95 % der
+Fälle unter 0,40 Prozentpunkten. Mit der alten Schwelle 0,1 hätte fast jede zweite Zufallsteilung eine "Stufe" ergeben.
+
+Geprüft und verworfen: 2013 ab Deutschland (Pirelli), 2014 ab Deutschland (FRIC) und 2018 ab Kanada (Motorstufen).
+Die Verschiebungen dort (RMS 0,29, 0,23 und 0,21) liegen im Rauschen; 2018 traf es nicht einmal das Zielteam.
+Behalten: 1997 (RMS 0,54; Williams war früh stärker, nicht nur McLaren holte auf) und 2006 (RMS 0,32; alle verlieren ab
+der Türkei auf Ferrari, das ist eher Ferraris Schlussspurt als nur der Mass Damper, Stufe 2 hat nur fünf Rennen).
 
 Umrechnung wie in team_staerke.py (Modus "absolut" und Standardmodus rechnen beide so, Sekunden = Prozent x 0,85):
     Δs = änderung x 0,85                                   (Schätzung: 85-Sekunden-Runde)
@@ -35,16 +42,13 @@ from quali_f1db import lade, median_abstand
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "data"
 MIN_RENNEN = 5          # je Seite und Team
-MIN_PP = 0.1            # kleinere Verschiebungen (Prozentpunkte) zählen als null
+MIN_PP = 0.4            # kleinere Verschiebungen zählen als null: 95-%-Grenze des Stichprobenrauschens (siehe Docstring)
 LAUF_S = 0.85           # Sekunden je Prozent (85-s-Runde), wie quali_f1db.py
 
 # satz: (Jahr, Stichtagsrunde, Grund, Hebel). Runden gegen f1db-races.csv geprüft (siehe pruefe_runde).
 STUFEN = {
     "1997": (1997, 7, "McLaren Brake-Steer ab Kanada (Newey: rund 0,3 s)", "abtrieb"),
     "2006_cim": (2006, 14, "Mass-Damper-Verbot ab Türkei", "abtrieb"),
-    "2013": (2013, 9, "Pirelli zurück auf Kevlar-Gürtel ab Deutschland", "abtrieb"),
-    "2014": (2014, 10, "FRIC-Verbot ab Deutschland", "abtrieb"),
-    "2018": (2018, 7, "Motor-Ausbaustufen ab Kanada (Honda Spec 2, Ferrari)", "leistung"),
 }
 ERWARTET = {"1997": "canada", "2006_cim": "turkey", "2013": "germany", "2014": "germany", "2018": "canada", "2019": "united-states"}
 FID = {"redbull": "red-bull", "forceindia": "force-india", "tororosso": "toro-rosso", "alfaromeo": "alfa-romeo", "racingpoint": "racing-point"}

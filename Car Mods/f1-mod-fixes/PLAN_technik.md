@@ -1,6 +1,6 @@
 # Plan: Technik-Tricks in die F1-Sätze einbauen
 
-Stand 2026-12-04. Grundlage: `research/technik_tricks_*.md`, Vorrang hat `research/technik_tricks_faktencheck.md`. Noch nichts davon ist gebaut. Werte mit (N) hat der Nutzer festgelegt, mit (S) sind Schätzungen, mit (B) aus einer Quelle belegt.
+Stand 2026-12-04, nach erster Umsetzung und Gegenprüfung (Abschnitt "Stand der Umsetzung" am Ende). Grundlage: `research/technik_tricks_*.md`, Vorrang hat `research/technik_tricks_faktencheck.md`. Noch nichts davon ist gebaut. Werte mit (N) hat der Nutzer festgelegt, mit (S) sind Schätzungen, mit (B) aus einer Quelle belegt.
 
 ## Grundregel gegen Doppelzählung
 
@@ -23,32 +23,28 @@ Hebel nach Ursache: Motor-Themen über Leistung, Fahrwerk/Aero/Reifen über Abtr
 
 Claude schreibt dafür ein Test-Script und eine kurze Anleitung; das Ergebnis kommt ins README.
 
-## Phase 1: Saisonstufen aus Daten
+## Phase 1: Saisonstufen aus Daten (gebaut, im Spiel ungetestet)
 
-Statt Pressezahlen: `quali_f1db.py --runden a b` rechnet die Abstände vor und nach einem Stichtag getrennt, daraus entsteht je Satz eine `data/stufen_<satz>.json` wie 2009. Das braucht keinen Spieltest und keine Zahl aus der Presse, auch FRIC (hydraulisch gekoppelte Federung vorn/hinten, hält das Auto waagerecht) ist so abbildbar.
+`tools/stufen_bauen.py` rechnet die Abstände vor und nach einem Stichtag getrennt und schreibt `data/stufen_<satz>.json`; `tools/saison_stufen.py` schaltet jetzt Abtrieb und Leistung.
 
-| Satz | Stichtag | Anlass | Hebel |
+Gegenprobe: Teilt man die Rennen einer Saison zufällig in zwei Hälften, schwankt der Median-Abstand eines Teams in 95 % der Fälle um bis zu 0,4 Prozentpunkte. Nur größere Verschiebungen zählen.
+
+| Satz | Stichtag | Ergebnis | Urteil |
 |---|---|---|---|
-| 1997 | ab Kanada (R7) | McLaren Brake-Steer, 0,3 s laut Newey (B) | Abtrieb |
-| 1998 | nur R1 gegen Rest | Brake-Steer-Verbot vor Brasilien; betrifft ein Rennen, niedrige Priorität | Abtrieb |
-| 2006 | ab Türkei (R14) | Mass-Damper-Verbot, Renault 0,3 s (B, Teamaussage), Ferrari kleiner | Abtrieb |
-| 2013 | ab Deutschland (R9) | Pirelli zurück auf Kevlar-Gürtel, ab Ungarn neue Spezifikation | Abtrieb |
-| 2014 | ab Deutschland (R10) | FRIC-Verbot | Abtrieb |
-| 2018 | ab Kanada (R7) | Motor-Ausbaustufen (Honda Spec 2, Ferrari) | Leistung |
-| 2020 | ab Monza (R8) | Party-Mode-Verbot, siehe Phase 3 | Leistung |
-| 2026 | ab 1.6. (Datum prüfen) | Mercedes-Verdichtung, höchstens 10–15 PS (S) | Leistung |
+| 1997 | ab Kanada (R7) | McLaren, Benetton, Jordan, Arrows holen 0,7 bis 1,3 Punkte auf Williams auf | behalten; es ist Williams' früher Vorsprung, nicht nur Brake-Steer |
+| 2006 | ab Türkei (R14) | Renault, McLaren, Red Bull, Williams verlieren 0,5 bis 0,7 Punkte auf Ferrari | behalten; eher Ferraris Schlussspurt als nur der Mass Damper, nur fünf Rennen |
+| 2013 | ab Deutschland (R9) | Red Bull und Mercedes unter 0,1 Punkten | verworfen, Rauschen |
+| 2014 | ab Deutschland (R10) | nichts Eindeutiges | verworfen, Rauschen |
+| 2018 | ab Kanada (R7) | trifft nicht einmal Toro Rosso/Honda | verworfen, Rauschen |
+| 2019 | ab Austin (R19) | fest: Ferrari minus 20 PS (N) | behalten als Nutzerentscheidung; Quali-Daten zeigen keinen Einbruch |
 
-Regeln: mindestens fünf Rennen je Seite, sonst fester Wert aus dem Katalog mit (S). Stufe nur übernehmen, wenn die Verschiebung eines Teams größer als 0,1 Prozentpunkte ist. Zu tun: `saison_stufen.py` kann bisher nur `CL_GAIN`, braucht zusätzlich Leistung.
+Offen: 2026 (Verdichtung, Datum prüfen), 1998 (ein Rennen, nicht gebaut). Stufen nur auf Zuruf schalten. Nach einem neuen `team_staerke.py --apply` die `.basis`-Dateien im Autoordner löschen.
 
-Sonderfall Ferrari 2019: Stichtag Austin (R19) lässt nur drei Rennen, also fester Wert, siehe Phase 3.
+## Phase 2: Quali-Sprit 2003 und 2004 (erledigt)
 
-Motor-Ausbaustufen weiterer Jahre (2015 Ferrari, 2019 Honda Spec 3) laufen über dieselbe Methode, sobald der Satz existiert.
-
-## Phase 2: Quali-Sprit 2003 und 2004
-
-2003 und 2004 wurde die gewertete Runde mit Rennsprit gefahren, etwa 0,3 s je 10 kg (B, streckenabhängig). In beiden Jahren gab es aber eine erste Session mit wenig Sprit (2003 Freitag, 2004 erster Durchgang). Plan: Abstände aus dieser Session rechnen statt aus der Startaufstellung.
-
-Zu prüfen: ob F1DB diese Session als eigene Tabelle führt (`qualifying-1-results`). Risiko 2004: einzelne Fahrer fuhren die erste Session absichtlich langsam; der Median dämpft das. 2005 gibt es als Satz nicht.
+- **2003 übernommen:** Abstände aus der Freitags-Session mit wenig Sprit (`qualifying-1` in F1DB), vier nasse Freitage ausgeschlossen (Brasilien, Kanada, Frankreich, USA). `teams_2003.json` ist neu gebaut, im Spielordner noch nicht angewendet.
+- **2004 verworfen:** Die erste Session ergibt Williams 0,61 s vor Ferrari; die Spitze fuhr sie nicht voll. 2004 bleibt bei der Startaufstellung.
+- Vorbehalt 2003: Am Freitag fuhren die Teams in WM-Reihenfolge, die Führenden also zuerst auf der schmutzigeren Strecke. Das kann die Spitze etwas benachteiligen (Jaguar liegt jetzt vor Toyota und BAR, real war es umgekehrt). Details in `research/quali_sprit_2003_2004.md`.
 
 ## Phase 3: Quali-Modus 2017 bis 2020 (nach T1)
 
@@ -56,7 +52,7 @@ Entscheidung des Nutzers (2026-12-04): Bonus nur für Mercedes-Motoren, kein Bon
 
 Im Auto-Script: in Quali-Sessions konstante Zusatzleistung, als Drehmoment `ΔP / ω` mal Gaspedal über `ac.setExtraTorque`. Kundenteams wie das Werk (S). Ab Monza 2020 (R8) null.
 
-Wie groß der Bonus sein soll, ist offen. Der Nutzer nennt 25 PS. Gegengeprüft mit `tools/quali_q3_gewinn.py` (F1DB): wie viel Mercedes von Q2 auf Q3 gegenüber Ferrari und Red Bull gewinnt, Median je Saison.
+Gebaut sind die datenbasierten Werte (`data/technik_2017.json` bis `technik_2020.json`): 2017 keiner, 2018 20 PS für Mercedes- und Ferrari-Motoren, 2019 10 PS, 2020 bis Monza 15 PS. Der Nutzer nannte zuerst 25 PS. Gegengeprüft mit `tools/quali_q3_gewinn.py` (F1DB): wie viel Mercedes von Q2 auf Q3 gegenüber Ferrari und Red Bull gewinnt, Median je Saison.
 
 | Saison | gegen Ferrari | gegen Red Bull | entspricht etwa | Bemerkung |
 |---|---|---|---|---|
@@ -77,14 +73,16 @@ Ausweichweg, falls T1 scheitert und T2 gelingt: Basisleistung um den Bonus anheb
 
 Eingriff: die `data.acd` der Mercedes-motorisierten Team-Autos 2017 bis 2020 neu packen (drei Teams je Jahr), vorher `.bak`. Vorhandene `script.lua` der RSS-Autos per Hook erweitern (wie `mechanical-failures/tools/install.py`).
 
-## Phase 4: F-Duct 2010 (nach T1)
+## Phase 4: F-Duct 2010 (Script gebaut, Einbau erst nach T1 und T4)
 
-Zwei Wege, erst A, B als Ergänzung:
+Gebaut ist Weg A: Heckflügel-Widerstand und -Abtrieb sinken bei Gas über 95 %, kleinem Lenkwinkel und über 200 km/h (`script/technik.lua`, Plan `data/technik_2010.json`). Wirkt bei KI und Spieler gleich, braucht keine Zonen. Weg B (DRS-Taste) bleibt als spätere Ergänzung.
 
-- **A, automatisch per Script:** Heckflügel-Widerstand und -Abtrieb sinken, wenn Gas über 95 %, Lenkwinkel klein und Tempo über etwa 200 km/h (`ac.setWingGain`). Wirkt bei KI und Spieler gleich, braucht keine Zonen.
-- **B, als DRS-Taste:** `drs.ini` ohne Animation. Die KI öffnet DRS in jeder Zone der Strecke, der Spieler per Taste. Braucht `drs_zones.ini` je Strecke; RARE würde die Ein-Sekunden-Regel anwenden und muss für 2010 aus sein. Voraussetzung: der DRS-Test des F2004 ist bestanden.
+Vor dem Einbau zu klären:
 
-Ziel: plus 5 bis 6 km/h Topspeed (B), geprüft mit `topspeed.py`. Danach Basis-Luftwiderstand so anheben, dass die Rundenzeit auf der Referenzstrecke gleich bleibt (der Vorteil steckt schon im Quali-Abstand). Zwei Stufen: 1 nur McLaren und Sauber, 2 alle außer den drei neuen Teams.
+- **T4:** ob `ac.setWingGain` Multiplikatoren oder absolute Werte erwartet. Bei absoluten Werten würde der F-Duct den Flügel dauerhaft verstellen.
+- **McLaren 2010** hat den F-Duct schon fest im Auto (Heckflügel-CD x0,81, 7. Gang, CL x0,985) und bekommt keinen Script-F-Duct.
+- **Autos mit mechanical-failures-Hook** bekommen keinen F-Duct; Dirty Air steuert dieselben Flügel und würde ihn überschreiben. Der Installer verweigert das.
+- Startwerte CD x0,90 / CL x0,85 sind Schätzungen; Ziel plus 5 bis 6 km/h (B). Danach Basis-Luftwiderstand so anheben, dass die Rundenzeit gleich bleibt.
 
 ## Phase 5: Fahrhilfen (nach T3)
 
@@ -94,11 +92,9 @@ Nur wenn die KI sie nutzt: `electronics.ini` je Jahr. TC an für 1993 und 2001 (
 
 App: in den ersten Sekunden nach dem Start `physics.setExtraAIGrip` je Auto. Wirkt nur bei der KI. Werte aus Daten: Startplatz gegen Position nach Runde 1 je Team und Saison (API aus `quali_abstaende.py`, Rundendaten ab 1996; Verfügbarkeit prüfen). Bekannte Fälle zur Kontrolle: Renault 2005/06 (Ursache unbewiesen), Ferrari 2026 (kleiner Turbo, B).
 
-## Phase 7: Reifenkrieg je Hersteller und Strecke (nach T2)
+## Phase 7: Reifenkrieg je Hersteller und Strecke (untersucht, gestrichen)
 
-Jahre 1997, 1998, 2001 bis 2004, 2006. Je Rennen die mittlere Abweichung der Teams eines Reifenherstellers von ihrem Saison-Median, daraus ein Grip-Zuschlag je Strecke, gesetzt in der App per `physics.setGripDecrease`. Braucht eine Zuordnung echte Strecke zu AC-Streckenordner.
-
-Vorbehalt: 2003 bis 2006 war Ferrari das einzige Spitzenteam auf Bridgestone. Der "Bridgestone-Wert" ist dort praktisch die Streckenform von Ferrari. Pressezahlen je Strecke gibt es nicht.
+`tools/reifenkrieg.py`, `research/reifenkrieg.md`: Im einzelnen Rennen ist der Unterschied zwischen den Reifenherstellern echt (0,65 bis 1,6 % Rundenzeit, 30 % der trockenen Rennen über dem Rauschen). Er wiederholt sich aber nicht an derselben Strecke (Korrelation zwischen den Jahren +0,02). Ein fester Zuschlag je Strecke würde oft in die falsche Richtung zeigen.
 
 ## Wird nicht gebaut
 
@@ -109,10 +105,29 @@ Vorbehalt: 2003 bis 2006 war Ferrari das einzige Spitzenteam auf Bridgestone. De
 | Mass Damper, FRIC, aktives Fahrwerk als Mechanik | Wirkung über Stufen (Phase 1), Mechanik für die KI nicht spürbar |
 | DAS 2020, Ferrari-Doppelbatterie 2018, Mini-DRS 2024 | keine Zahl oder nur Hundertstel |
 | Radstände je Auto | bleiben vereinheitlicht |
+| Reifenkrieg je Strecke | Effekt nicht wiederholbar (Phase 7) |
+| Saisonstufen 2013, 2014, 2018 | Verschiebungen im Rauschen (Phase 1) |
+
+## Stand der Umsetzung (2026-12-04)
+
+Im Spiel gelaufen ist nichts. Geprüft wurde statisch: Lua-Syntax, SDK-Namen gegen `Tools/csp-reference/lua-sdk`, Installer-Selbsttest mit nachgebauten Autoordnern, Stufenrechnung gegen F1DB nachgerechnet.
+
+| Teil | Dateien | Stand |
+|---|---|---|
+| Tests | `TEST_technik.md`, `data/technik_test.json` | wartet auf den Nutzer (T1 bis T4) |
+| Auto-Script | `script/technik.lua`, `tools/technik_script.py` | gebaut, nicht installiert |
+| Quali-Modus | `data/technik_2017.json` bis `2020.json` | Pläne fertig, Einbau nach T1 |
+| F-Duct | `data/technik_2010.json` | Plan fertig, Einbau nach T1 und T4 |
+| Saisonstufen | `tools/stufen_bauen.py`, `data/stufen_1997.json`, `stufen_2006_cim.json`, `stufen_2019.json` | fertig, nicht angewendet |
+| Quali-Sprit | `data/teams_2003.json` | Plan neu, nicht angewendet |
+| Phase 5, 6 | – | offen, nach T2 und T3 |
+
+Bekannte Falle: `mechanical-failures\tools\install.py --pack` packt die `data.acd` aus einem entpackten `data`-Ordner neu und entfernt dabei das Technik-Script ohne Meldung. Reihenfolge: erst mechanical-failures, dann Technik-Script.
 
 ## Reihenfolge
 
-1. Phase 0: Test-Script schreiben, Nutzer testet.
-2. Phase 1 und 2 parallel dazu, rein rechnerisch.
-3. Phase 3, dann 4, je nach T1.
-4. Phase 5 bis 7 nach Testergebnis und Lust.
+1. Nutzer: Tests T1 bis T4 nach `TEST_technik.md`.
+2. Je nach T1: Quali-Modus 2018 bis 2020 einbauen, Quali gegen KI prüfen.
+3. Je nach T4: F-Duct 2010 einbauen und mit Topspeed kalibrieren.
+4. `teams_2003.json` anwenden und im Spiel prüfen.
+5. Phase 5 und 6 nach T2 und T3.

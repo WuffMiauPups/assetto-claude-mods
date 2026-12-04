@@ -119,7 +119,7 @@ def konfig(plan, auto_plan, stufe):
     fd = s.get("f_duct")
     if fd is True: fd = plan.get("f_duct_standard")
     c = {"quali_ps": float(s.get("quali_ps", 0) or 0), "test_ps": float(s.get("test_ps", 0) or 0), "nur_ki": int(s.get("nur_ki", 1)),
-         "f_duct": dict(fd) if fd else None}
+         "f_duct": dict(fd) if fd else None, "log": bool(s.get("log"))}
     return c if (c["quali_ps"] > 0 or c["test_ps"] > 0 or c["f_duct"]) else None
 
 
@@ -140,7 +140,8 @@ def fluegel_erkennen(aero_text, regeln=None):
 def ini_text(cfg, fluegel, plan_name, stufe, version_vorher):
     z = [f"; technik.ini, von technik_script.py erzeugt (Plan {plan_name}, Stufe {stufe}). Alle Werte Schätzungen."]
     if cfg["quali_ps"] > 0: z += ["[QUALI_MODUS]", f"PS={cfg['quali_ps']:g}", ""]
-    if cfg["test_ps"] > 0: z += ["[TEST]", f"EXTRA_PS={cfg['test_ps']:g}", f"NUR_KI={cfg['nur_ki']}", ""]
+    if cfg["test_ps"] > 0 or cfg.get("log"):      # LOG=1: Diagnosezeilen alle 2 s (Tests T1 und T4)
+        z += ["[TEST]", f"EXTRA_PS={cfg['test_ps']:g}", f"NUR_KI={cfg['nur_ki']}", f"LOG={1 if cfg.get('log') else 0}", ""]
     fd = cfg["f_duct"]
     if fd:
         z += ["[F_DUCT]", "WINGS=" + ",".join(str(i) for i in fluegel), f"CD_FAKTOR={fd['cd_faktor']}", f"CL_FAKTOR={fd['cl_faktor']}",
@@ -184,6 +185,11 @@ def einbauen(auto, cfg, plan_name, stufe, auto_plan):
             fluegel = [int(x) for x in fest]; fl_info = f" Flügel (Plan): {fluegel}"
         if not fluegel:
             return None, "F-Duct: keine Heckflügel gefunden (aero.ini ohne NAME?), Flügel im Plan angeben" + fl_info
+        if "cd_faktor" not in fd or "cl_faktor" not in fd:
+            return None, "F-Duct: cd_faktor/cl_faktor fehlen im Plan"
+        # dirty_air.lua (mechanical-failures) setzt setWingGain jeden Frame und würde den F-Duct überschreiben
+        if "[mechanical-failures]" in (auto.text("script.lua") or "") or auto.finde("failures.ini") is not None:
+            return None, "F-Duct nicht eingebaut: Auto trägt den mechanical-failures-Hook (Dirty Air steuert dieselben Flügel)"
     car_ini = auto.text("car.ini") or ""
     ver = get_value(car_ini, "HEADER", "VERSION")
     vorher = None
@@ -193,7 +199,7 @@ def einbauen(auto, cfg, plan_name, stufe, auto_plan):
         vorher = m.group(1) if m else None
     if ver is not None and not ver.lower().startswith("extended"):
         vorher = ver
-        auto.setze("car.ini", set_value(car_ini, "HEADER", "VERSION", "extended-" + re.sub(r"\D", "", ver) if re.search(r"\d", ver) else "extended-1")[0])
+        auto.setze("car.ini", set_value(car_ini, "HEADER", "VERSION", "extended-" + re.search(r"\d+", ver).group(0) if re.search(r"\d", ver) else "extended-1")[0])
     elif ver is None:
         return None, "car.ini ohne [HEADER] VERSION, Auto übersprungen"
     auto.setze("technik.ini", ini_text(cfg, fluegel, plan_name, stufe, vorher))

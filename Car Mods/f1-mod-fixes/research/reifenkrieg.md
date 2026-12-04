@@ -139,3 +139,9 @@ Falls später doch etwas davon gewünscht wird, dann nur diese beiden Varianten,
 - Freitagsquali 2003/2004 ist kein Wettkampfmodus; Streckenzustand (Gummi) entwickelt sich über die Sitzung, Teams fahren in der Reihenfolge der WM-Wertung.
 - Reifenwahl (Mischung), Temperatur und Streckenzustand je Wochenende fehlen. Sie sind die wahrscheinlichste Ursache der Rennen-zu-Rennen-Streuung und für AC (feste Strecke, KI ohne Wetterwissen) nicht je Strecke abbildbar.
 - 2005 (Reifen-Regel: ein Satz für Quali und Rennen) ist nur für die Wiederholbarkeit mitgerechnet und nicht ausgegeben.
+
+## Nachtrag aus der Gegenprüfung (2026-12-04)
+
+- Stichprobe Silverstone 2001 unabhängig nachgerechnet: +1,18 gegen +1,16 hier.
+- Die Korrelation zwischen den Jahren stützt sich auf 9 bis 15 Strecken je Paar (Standardfehler etwa 0,27). "r nahe null" heißt deshalb: nicht belegt, nicht: sicher nicht vorhanden.
+- Unstimmigkeit: Hier wird für 2004 die erste Session benutzt, die `quali_f1db.py` für 2004 verwirft; und die Nass-Erkennung (Pole 6 % langsamer) ist eine andere als dort (Median 3 %). Für die Schlussfolgerung spielt das keine Rolle.

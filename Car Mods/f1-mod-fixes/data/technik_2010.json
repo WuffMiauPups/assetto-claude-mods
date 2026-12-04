@@ -1,5 +1,5 @@
 {
- "_hinweis": "F-Duct 2010 per Script (Weg A in PLAN_technik.md Phase 4): Heckflügel verliert Widerstand und Abtrieb, wenn Gas >= 95 %, Lenkwinkel klein und Tempo >= 200 km/h. Stufe 1: nur McLaren und Sauber (Saisonbeginn), Stufe 2: alle außer HRT, Virgin, Lotus (ab Mitte der Saison). Flügelindizes sind unbekannt: der Installer erkennt Heckflügel nach NAME in aero.ini (REAR im Namen, ohne Diffusor/Boden/Monkey/Finne) und zeigt sie im Trockenlauf; Gegenprobe: README nennt WING_3 und WING_7 als Heckflügel des McLaren (nur CD angefasst). Cimmerian-Varianten (_cod, _s2) werden wie ihr Team behandelt.",
+ "_hinweis": "F-Duct 2010 per Script (Weg A in PLAN_technik.md Phase 4): Heckflügel verliert Widerstand und Abtrieb, wenn Gas >= 95 %, Lenkwinkel klein und Tempo >= 200 km/h. Stufe 1: nur McLaren und Sauber (Saisonbeginn), Stufe 2: alle außer HRT, Virgin, Lotus (ab Mitte der Saison). Flügelindizes sind unbekannt: der Installer erkennt Heckflügel nach NAME in aero.ini (REAR im Namen, ohne Diffusor/Boden/Monkey/Finne) und zeigt sie im Trockenlauf; Gegenprobe: README nennt WING_3 und WING_7 als Heckflügel des McLaren (nur CD angefasst). Cimmerian-Varianten (_cod, _s2) werden wie ihr Team behandelt. McLaren bleibt beim fest eingebauten F-Duct (siehe Eintrag). Nicht einbauen, bevor Test T4 (TEST_technik.md) geklärt hat, wie ac.setWingGain rechnet.",
  "_kalibrierung": "cd_faktor 0.90 und cl_faktor 0.85 sind STARTWERTE (Schätzung). Ziel: Topspeed plus 5 bis 6 km/h gegenüber ohne F-Duct (Auto123, Top Gear NL laut README), mit tools/topspeed.py prüfen. Danach den Basis-Luftwiderstand der Teams so anheben, dass die Rundenzeit auf der Referenzstrecke gleich bleibt (der Vorteil steckt schon im Quali-Abstand). Hinweis: topspeed.py rechnet die Script-Faktoren nicht mit, dafür CD_GAIN vorübergehend von Hand mit den Faktoren multiplizieren oder im Spiel messen. cim_2010_williams hat ein anderes Aero-Modell, dort taugt topspeed.py nicht.",
  "satz": "2010",
  "quelle": "cim_2010",
@@ -59,11 +59,8 @@
    "team": "mclaren",
    "stufen": {
     "1": {
-     "f_duct": true,
-     "_hinweis": "Achtung Doppelzählung: McLaren hat den F-Duct schon fest im Auto (Heckflügel-CD_GAIN x0.81, README 2026-11-04). Vor dem Einbau auf x0.94 wie die anderen Teams zurücksetzen und neu kalibrieren."
-    },
-    "2": {
-     "f_duct": true
+     "f_duct": false,
+     "_hinweis": "McLaren hat den F-Duct schon fest im Auto (README: Heckflügel-CD x0.81 statt x0.94, 7. Gang 1.1034, CL_GAIN x0.985) und ist damit abgestimmt. Kein Script-F-Duct, sonst doppelt gezählt."
     }
    }
   },
@@ -71,11 +68,8 @@
    "team": "mclaren",
    "stufen": {
     "1": {
-     "f_duct": true,
-     "_hinweis": "Achtung Doppelzählung: McLaren hat den F-Duct schon fest im Auto (Heckflügel-CD_GAIN x0.81, README 2026-11-04). Vor dem Einbau auf x0.94 wie die anderen Teams zurücksetzen und neu kalibrieren."
-    },
-    "2": {
-     "f_duct": true
+     "f_duct": false,
+     "_hinweis": "McLaren hat den F-Duct schon fest im Auto (README: Heckflügel-CD x0.81 statt x0.94, 7. Gang 1.1034, CL_GAIN x0.985) und ist damit abgestimmt. Kein Script-F-Duct, sonst doppelt gezählt."
     }
    }
   },

@@ -1,8 +1,10 @@
-# Tests T1 bis T3 für die Technik-Tricks
+# Tests T1 bis T4 für die Technik-Tricks
 
 **Nichts davon wurde im Spiel ausgeführt.** Das Script (`script/technik.lua`) und der Installer (`tools/technik_script.py`) sind nur statisch geprüft (Syntax, Selbsttest mit einem künstlichen Auto-Ordner). Ob CSP das Script bei KI-Autos ausführt, ob `ac.setExtraTorque` wirkt und ob `ac.setWingGain` Multiplikatoren erwartet, weiß man erst nach diesen Tests.
 
 Alle Befehle im Ordner `Car Mods\f1-mod-fixes\tools`, `<AC>` ist `E:\SteamLibrary\steamapps\common\assettocorsa`. Ohne `--apply` zeigt der Installer nur, was er tun würde. Sicherung: `data.acd.bak` im Auto-Ordner, einmalig.
+
+**Reihenfolge mit mechanical-failures:** `technik_script.py` und `--tc` ändern nur die `data.acd`. Liegt daneben ein älterer entpackter `data`-Ordner und läuft danach `mechanical-failures\tools\install.py --pack`, wird die `data.acd` aus dem Ordner neu gepackt und `technik.ini`, Script-Block und TC-Änderung sind ohne Meldung weg. Also erst mechanical-failures, dann Technik-Script, und nach jedem `--pack` das Technik-Script neu einbauen.
 
 CSP-Log: `Documents\Assetto Corsa\logs\custom_shaders_patch.log` (Standardpfad, bei Bedarf im Content Manager unter Einstellungen > Fehlersuche nachsehen). Nach jedem Test das Spiel beenden, bevor man die Datei liest.
 
@@ -15,12 +17,13 @@ Testauto `cim_2008_bmw_sauber` (hat schon ein eigenes `script.lua`, das Technik-
 2. Rennen mit 5 bis 8 Autos, alle `cim_2008_bmw_sauber`, du selbst auch im BMW, Strecke mit langer Geraden (Monza). Zwei bis drei Runden fahren, möglichst im Windschatten eines KI-Autos auf der Geraden.
 3. Log lesen, Suche nach `[technik]`. Pro Auto eine Zeile, etwa eine Sekunde nach dem Start:
    `[technik] car 3 cim_2008_bmw_sauber KI=true quali=0 fduct=off test=250`
+   Danach alle zwei Sekunden eine Diagnosezeile je Auto (höchstens 40), mit Tempo, Drehzahl, Gas und dem gesetzten Zusatzmoment. Steht dort bei KI-Autos `gas 0.00` oder `Zusatzmoment 0.0`, obwohl sie Vollgas fahren, liest das Script das Gaspedal der KI nicht.
 4. Topspeed vergleichen: Telemetrie (CM-Telemetrie oder die App "Realtime") oder nur die Anzeige: KI-Autos gegen dein eigenes Auto auf derselben Geraden.
 
 | Ergebnis | Bedeutung für den Plan |
 |---|---|
-| Zeilen für KI-Autos (`KI=true`) stehen im Log, KI deutlich schneller auf der Geraden (250 PS sind etwa 30 % mehr) | Script läuft bei KI und `setExtraTorque` wirkt: Phase 3 (Quali-Modus) und 4 (F-Duct, Weg A) gehen per Script |
-| Zeilen nur für dein Auto (`KI=false`), KI-Autos ohne Zeile | Auto-Script läuft nicht bei KI: Ausweichweg über die App (Basisleistung anheben, im Rennen per `physics.setCarRestrictor` zurücknehmen, Test T4) |
+| Zeilen für KI-Autos (`KI=true`) stehen im Log, KI beschleunigt sichtbar stärker und ist auf der Geraden schneller (250 PS sind etwa 30 % mehr Leistung, beim Topspeed grob 8 bis 10 %) | Script läuft bei KI und `setExtraTorque` wirkt: Phase 3 (Quali-Modus) und 4 (F-Duct, Weg A) gehen per Script |
+| Zeilen nur für dein Auto (`KI=false`), KI-Autos ohne Zeile | Auto-Script läuft nicht bei KI: Ausweichweg über die App (Basisleistung anheben, im Rennen per `physics.setCarRestrictor` zurücknehmen; dafür wäre ein weiterer Test der Restriktor-Skala nötig) |
 | Zeilen für KI da, aber kein Geschwindigkeitsunterschied | Script läuft, `setExtraTorque` wirkt bei KI nicht (oder es hat keine Wirkung auf den Motor): Meldung mit dem Log an Claude, dann Plan B wie oben |
 | Gar keine `[technik]`-Zeile, auch nicht für dich | Script wird nicht geladen (VERSION nicht `extended`, Fehler im Script): im Log nach `script.lua` und `lua` suchen, Fehlermeldung mitschicken |
 
@@ -29,7 +32,7 @@ Testauto `cim_2008_bmw_sauber` (hat schon ein eigenes `script.lua`, das Technik-
 
 ## T2: Hat die App Physik-Zugriff?
 
-1. App `reliability` neu installieren: `py -3.11 "..\..\Gameplay Mods\mechanical-failures\tools\install_app.py" --ac "<AC>"`
+1. App `reliability` neu installieren: `py -3.11 "..\..\..\Gameplay Mods\mechanical-failures\tools\install_app.py" --ac "<AC>"`
 2. In der Apps-Leiste aktivieren, ein Rennen auf **zwei verschiedenen Strecken** starten (die Freigabe steht in der `surfaces.ini` der Strecke).
 3. Im Log nach `[reliability] physics.allowed() =` suchen. Pro Strecke steht `true` oder `false` (oder `nil`).
 
@@ -53,8 +56,25 @@ Vorher T1 aufräumen (`--entfernen`), sonst fahren die KI-Autos mit Zusatzleistu
 | mit TC deutlich schneller oder weniger Abflüge (mehr als das Rauschen von etwa 0,3 s) | KI nutzt TC: Phase 5 (TC je Jahr in `electronics.ini`) lohnt sich |
 | kein Unterschied | KI nutzt TC nicht: Phase 5 wirkt nur auf das Spielerauto, nur noch aus Prinzip nötig |
 
-Danach TC wieder in den gewünschten Zustand bringen (2008 war TC verboten, also `aus`) oder `data.acd.bak` zurückkopieren.
+Danach TC auf den Wert zurückstellen, den der Installer beim ersten Schalten als alten Wert angezeigt hat, oder `data.acd.bak` zurückkopieren.
+
+## T4: Wie rechnet `ac.setWingGain`?
+
+Nötig vor jedem F-Duct-Einbau. Das SDK sagt nur "überschreibt CD_GAIN und CL_GAIN aus aero.ini". Offen ist, ob die Werte Multiplikatoren sind (1 = unverändert, so nimmt es das Script an) oder absolute Werte. Im zweiten Fall würde der F-Duct den Heckflügel nach dem ersten Öffnen dauerhaft verstellen.
+
+1. Einbauen: `py -3.11 technik_script.py --ac "<AC>" --plan ../data/technik_test.json --stufe 4 --apply`. Der Trockenlauf (ohne `--apply`) zeigt, welche Flügel als Heckflügel erkannt wurden; das notieren.
+2. Allein auf die Strecke (Monza), eine Runde: erst eine Weile unter 150 km/h rollen, dann die Gerade mit Vollgas, dann wieder langsam.
+3. Im Log die Diagnosezeilen lesen: `... F-Duct 0.00 Fluegel cd … cl …`.
+
+| Ergebnis | Bedeutung |
+|---|---|
+| `cd` und `cl` halbieren sich bei `F-Duct 1.00` und stehen danach bei `F-Duct 0.00` wieder auf dem Anfangswert (bei ähnlichem Tempo) | Multiplikatoren: Script passt, F-Duct kann gebaut werden |
+| nach dem Schließen andere Werte als vor dem ersten Öffnen | absolute Werte: im Plan `GAIN_ABSOLUT` setzen (Claude ändert das), betrifft auch `dirty_air.lua` in mechanical-failures |
+| `cd`/`cl` ändern sich gar nicht | falscher Flügelindex oder `setWingGain` wirkt nicht: erkannte Flügel und Log an Claude |
+| `cd -1.0000` | `car.wings` nicht lesbar: dann Topspeed mit Stufe 4 gegen Stufe 3 vergleichen |
+
+Die Beiwerte hängen leicht vom Anstellwinkel ab; verglichen wird deshalb bei ähnlichem Tempo. Aufräumen wie bei T1.
 
 ## Ergebnisse
 
-Die Antworten gehören ins README (Abschnitt Technik-Tricks): T1 (KI ja/nein, Wirkung ja/nein), T2 (zwei Strecken), T3 (Rundenzeiten mit/ohne TC).
+Die Antworten gehören ins README (Abschnitt Technik-Tricks): T1 (KI ja/nein, Wirkung ja/nein), T2 (zwei Strecken), T3 (Rundenzeiten mit/ohne TC), T4 (Multiplikator oder absolut).

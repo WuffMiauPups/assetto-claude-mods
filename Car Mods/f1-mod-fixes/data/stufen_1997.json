@@ -1,5 +1,5 @@
 {
- "_quelle": "F1DB (CC BY 4.0), tools/stufen_bauen.py. Schätzung. McLaren Brake-Steer ab Kanada (Newey: rund 0,3 s). Stufe 1 = Runden 1 bis 6, Stufe 2 = Runden 7 (canada, 1997-06-15) bis Saisonende. Abstand je Stufe = Median der Rennen (Q1/Q2, wo vorhanden) zum besten Team der Stufe, in Prozent; maßgeblich ist die Änderung gegenüber dem Saisonabstand, auf den das Auto eingestellt ist. Mindestens 5 Rennen je Seite, Änderungen unter 0.1 Prozentpunkten zählen als 0. Umrechnung wie team_staerke.py (0,85 s je Prozent, s_pro_prozent_abtrieb 0.12). Faktoren gelten gegenüber dem Stand der Autos (Saisonwert), siehe .basis in saison_stufen.py.",
+ "_quelle": "F1DB (CC BY 4.0), tools/stufen_bauen.py. Schätzung. McLaren Brake-Steer ab Kanada (Newey: rund 0,3 s). Stufe 1 = Runden 1 bis 6, Stufe 2 = Runden 7 (canada, 1997-06-15) bis Saisonende. Abstand je Stufe = Median der Rennen (Q1/Q2, wo vorhanden) zum besten Team der Stufe, in Prozent; maßgeblich ist die Änderung gegenüber dem Saisonabstand, auf den das Auto eingestellt ist. Mindestens 5 Rennen je Seite, Änderungen unter 0.4 Prozentpunkten zählen als 0. Umrechnung wie team_staerke.py (0,85 s je Prozent, s_pro_prozent_abtrieb 0.12). Faktoren gelten gegenüber dem Stand der Autos (Saisonwert), siehe .basis in saison_stufen.py.",
  "satz": "1997",
  "jahr": 1997,
  "stichtag_runde": 7,
@@ -7,12 +7,12 @@
  "stufen": {
   "1": {
    "f1_1997_williams": 1.0,
-   "f1_1997_ferrari": 0.9719,
+   "f1_1997_ferrari": 1.0,
    "f1_1997_benetton": 0.9298,
    "f1_1997_mclaren": 0.9341,
    "f1_1997_jordan": 0.9505,
-   "f1_1997_prost": 0.9875,
-   "f1_1997_sauber": 0.9778,
+   "f1_1997_prost": 1.0,
+   "f1_1997_sauber": 1.0,
    "f1_1997_arrows": 0.9099,
    "f1_1997_stewart": 0.9586,
    "f1_1997_tyrrell": 0.9473,
@@ -21,14 +21,14 @@
   "2": {
    "f1_1997_williams": 1.0,
    "f1_1997_ferrari": 1.0339,
-   "f1_1997_benetton": 1.0231,
-   "f1_1997_mclaren": 1.0162,
+   "f1_1997_benetton": 1.0,
+   "f1_1997_mclaren": 1.0,
    "f1_1997_jordan": 1.0,
    "f1_1997_prost": 1.0,
-   "f1_1997_sauber": 1.0079,
-   "f1_1997_arrows": 1.0223,
-   "f1_1997_stewart": 1.0209,
-   "f1_1997_tyrrell": 1.0205,
+   "f1_1997_sauber": 1.0,
+   "f1_1997_arrows": 1.0,
+   "f1_1997_stewart": 1.0,
+   "f1_1997_tyrrell": 1.0,
    "f1_1997_minardi": 1.0
   }
  },
@@ -56,8 +56,8 @@
    "abstand_saison_prozent": 0.764,
    "abstand_stufe1_prozent": 1.161,
    "abstand_stufe2_prozent": 0.286,
-   "aenderung_stufe1_pp": 0.397,
-   "faktor_stufe1": 0.9719,
+   "aenderung_stufe1_pp": 0.0,
+   "faktor_stufe1": 1.0,
    "aenderung_stufe2_pp": -0.478,
    "faktor_stufe2": 1.0339
   },
@@ -72,8 +72,8 @@
    "abstand_stufe2_prozent": 0.704,
    "aenderung_stufe1_pp": 0.991,
    "faktor_stufe1": 0.9298,
-   "aenderung_stufe2_pp": -0.326,
-   "faktor_stufe2": 1.0231
+   "aenderung_stufe2_pp": 0.0,
+   "faktor_stufe2": 1.0
   },
   "mclaren": {
    "ordner": "f1_1997_mclaren",
@@ -86,8 +86,8 @@
    "abstand_stufe2_prozent": 0.398,
    "aenderung_stufe1_pp": 0.93,
    "faktor_stufe1": 0.9341,
-   "aenderung_stufe2_pp": -0.229,
-   "faktor_stufe2": 1.0162
+   "aenderung_stufe2_pp": 0.0,
+   "faktor_stufe2": 1.0
   },
   "jordan": {
    "ordner": "f1_1997_jordan",
@@ -112,8 +112,8 @@
    "abstand_saison_prozent": 1.328,
    "abstand_stufe1_prozent": 1.504,
    "abstand_stufe2_prozent": 1.311,
-   "aenderung_stufe1_pp": 0.176,
-   "faktor_stufe1": 0.9875,
+   "aenderung_stufe1_pp": 0.0,
+   "faktor_stufe1": 1.0,
    "aenderung_stufe2_pp": 0.0,
    "faktor_stufe2": 1.0
   },
@@ -126,10 +126,10 @@
    "abstand_saison_prozent": 1.849,
    "abstand_stufe1_prozent": 2.162,
    "abstand_stufe2_prozent": 1.737,
-   "aenderung_stufe1_pp": 0.313,
-   "faktor_stufe1": 0.9778,
-   "aenderung_stufe2_pp": -0.111,
-   "faktor_stufe2": 1.0079
+   "aenderung_stufe1_pp": 0.0,
+   "faktor_stufe1": 1.0,
+   "aenderung_stufe2_pp": 0.0,
+   "faktor_stufe2": 1.0
   },
   "arrows": {
    "ordner": "f1_1997_arrows",
@@ -142,8 +142,8 @@
    "abstand_stufe2_prozent": 1.541,
    "aenderung_stufe1_pp": 1.272,
    "faktor_stufe1": 0.9099,
-   "aenderung_stufe2_pp": -0.314,
-   "faktor_stufe2": 1.0223
+   "aenderung_stufe2_pp": 0.0,
+   "faktor_stufe2": 1.0
   },
   "stewart": {
    "ordner": "f1_1997_stewart",
@@ -156,8 +156,8 @@
    "abstand_stufe2_prozent": 1.357,
    "aenderung_stufe1_pp": 0.584,
    "faktor_stufe1": 0.9586,
-   "aenderung_stufe2_pp": -0.295,
-   "faktor_stufe2": 1.0209
+   "aenderung_stufe2_pp": 0.0,
+   "faktor_stufe2": 1.0
   },
   "tyrrell": {
    "ordner": "f1_1997_tyrrell",
@@ -170,8 +170,8 @@
    "abstand_stufe2_prozent": 3.24,
    "aenderung_stufe1_pp": 0.744,
    "faktor_stufe1": 0.9473,
-   "aenderung_stufe2_pp": -0.289,
-   "faktor_stufe2": 1.0205
+   "aenderung_stufe2_pp": 0.0,
+   "faktor_stufe2": 1.0
   },
   "minardi": {
    "ordner": "f1_1997_minardi",

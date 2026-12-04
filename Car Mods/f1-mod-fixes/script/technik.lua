@@ -8,9 +8,10 @@
 --   ac.setExtraTorque(torque)              9730  Zusatzmoment am Motor, "added after all the other logic"
 --   ac.setWingGain(wingIndex, cd, cl)      9462  überschreibt CD_GAIN/CL_GAIN aus aero.ini
 --   ac.accessCarPhysics()                  9384  Rückgabe ac.StateCphysCar (Klasse ab 10138):
---       .rpm 10151, .speedKmh 10149, .gas 10180, .steer 10182 (Einheit dort NICHT angegeben)
+--       .rpm 10151, .speedKmh 10149, .gas 10180, .steer 10182 (Einheit dort NICHT angegeben), .limiterInAction 10173
 --   car (Global)                           10228 ac.StateCar: .index 4585, .isAIControlled 4693,
 --       .steer 4642 (Lenkradwinkel in Grad, Grafik-Thread), :id() 7375 (Ordnername des Autos)
+--       .wings[i].cd/.cl 4884/4885/4907 (nur lesen, für die Diagnosezeile)
 --   ac.getSim().raceSessionType            5026  (ac.getSim 4411), ac.SessionType.Qualify = 2 (Zeile 901)
 --   ac.INIConfig.carData(index, name)      6696  :get(section, key, default) 6580ff (Standardwert bestimmt den Typ)
 --   ac.log(...)                            5229
@@ -18,8 +19,10 @@
 --
 -- ACHTUNG Flügel: mechanical-failures (script/dirty_air.lua, applyGains) ruft ebenfalls ac.setWingGain auf, und
 -- zwar für seine vorderen/hinteren Flügel. Beide Module dürfen nie denselben Flügel steuern: sonst überschreibt
--- das spätere im selben Frame das frühere. Dort mit EXCLUDE_WINGS die F-Duct-Flügel ausnehmen (oder den
--- F-Duct nur auf Autos ohne Dirty Air setzen). Dieses Modul ruft setWingGain nur, solange die Überblendung läuft
+-- das spätere im selben Frame das frühere. Der Installer baut den F-Duct deshalb nicht in Autos ein, die den
+-- mechanical-failures-Hook tragen.
+-- OFFEN bis Test T4: ob setWingGain Multiplikatoren (1 = unverändert, Annahme hier und in dirty_air.lua) oder
+-- absolute Werte erwartet. Bei absoluten Werten GAIN_ABSOLUT=1 setzen, sonst stellt der F-Duct den Flügel auf 1.0. Dieses Modul ruft setWingGain nur, solange die Überblendung läuft
 -- und einmal beim Zurückkehren auf 1; im Ruhezustand (Faktor 1) fasst es den Flügel nicht an.
 
 local M = {}
@@ -41,9 +44,18 @@ local blend = 0          -- 0 = Flügel normal, 1 = F-Duct voll offen
 local lastBlend = 0
 local logged, logTimer = false, 0
 local extraSet = 0       -- zuletzt gesetztes Zusatzmoment (nur für den Log/Debug)
+local diagTimer, diagCount = 0, 0   -- Diagnosezeilen: nur bei [TEST] LOG=1, alle 2 s, höchstens 40 Zeilen
 
 local function parseList(s)
   local out = {}
+  if type(s) == 'number' then return { math.floor(s) } end
+  if type(s) == 'table' then       -- INIConfig kann 'WINGS=3,7' als Liste liefern (wie in dirty_air.lua)
+    for _, v in ipairs(s) do
+      local n = tonumber(v)
+      if n then out[#out + 1] = math.floor(n) end
+    end
+    return out
+  end
   for token in tostring(s or ''):gmatch('[^,%s]+') do
     local n = tonumber(token)
     if n then out[#out + 1] = math.floor(n) end
@@ -62,6 +74,7 @@ local function loadConfig()
   cfg.qualiPS = get('QUALI_MODUS', 'PS', 0)
   cfg.testPS = get('TEST', 'EXTRA_PS', 0)
   cfg.testNurKI = get('TEST', 'NUR_KI', 1)
+  cfg.testLog = get('TEST', 'LOG', 0) == 1
   cfg.rpmMin = get('QUALI_MODUS', 'RPM_MIN', get('TEST', 'RPM_MIN', cfg.rpmMin))
   cfg.maxNm = get('QUALI_MODUS', 'MAX_NM', get('TEST', 'MAX_NM', cfg.maxNm))
   cfg.wings = parseList(get('F_DUCT', 'WINGS', ''))
@@ -92,6 +105,7 @@ end
 
 -- Konstante Zusatzleistung ps als Moment: P = M * omega  ->  M = ps * 735.5 / omega, mal Gas
 local function torqueFor(ps)
+  if phys.limiterInAction then return 0 end     -- Feld 10173; sonst schiebt das Zusatzmoment über den Begrenzer
   local rpm = math.max(phys.rpm or 0, cfg.rpmMin)
   local omega = rpm * 2 * math.pi / 60
   local nm = ps * 735.5 / omega * math.max(0, math.min(1, phys.gas or 0))
@@ -143,6 +157,20 @@ function M.update(dt)
   end
 
   if cfg.fduct then applyFduct(dt) end
+
+  -- Diagnose für die Tests T1 und T4: zeigt, ob Gas und Moment bei diesem Auto wirklich ankommen
+  if cfg.testLog and diagCount < 40 then
+    diagTimer = diagTimer + dt
+    if diagTimer >= 2.0 then
+      diagTimer = 0; diagCount = diagCount + 1
+      local cd, cl = -1, -1      -- Beiwerte des ersten F-Duct-Flügels (car.wings, 4907, ab 0 gezählt): für Test T4
+      if cfg.wings[1] then
+        pcall(function() local w = car.wings[cfg.wings[1]]; cd, cl = w.cd, w.cl end)
+      end
+      ac.log(string.format('[technik] car %d KI=%s %.0f km/h rpm %.0f gas %.2f Zusatzmoment %.1f Nm F-Duct %.2f Fluegel cd %.4f cl %.4f',
+        car.index, tostring(car.isAIControlled), phys.speedKmh or 0, phys.rpm or 0, phys.gas or 0, extraSet, blend, cd, cl))
+    end
+  end
 end
 
 function M.reset()

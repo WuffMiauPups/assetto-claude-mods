@@ -80,3 +80,9 @@ Abstände in `data/quali_abstaende.json` enthielten deshalb die Spritstrategie d
 - 2003: plausibler. Ferrari vorn, Williams/McLaren/Renault eng dahinter passt zur WM (Ferrari, Williams, McLaren, Renault; Titelentscheidung knapp). Die Mitte rückt zusammen, nur Toyota und BAR ordnen sich anders. Der Unterschied ist klein (meist unter 0,3 s), die Stichprobe 12 Rennen.
 - 2004: nur teilweise plausibel. Sauber (1,06 s statt 2,21 s) und Toyota passen besser zu 2002/2006, wo Sauber und Toyota im Mittelfeld lagen. Aber Williams 0,61 s vor Ferrari widerspricht der Saison (Ferrari 15 Siege von 18, Williams einer). Ferrari war in Sitzung 1 in 9 der 15 gewerteten Rennen langsamer als Williams; das spricht für Taktik (Ferrari fuhr Sitzung 1 nicht auf Zeit, Schätzung) oder Reifen/Streckenzustand. Bei 2004 ist die Rennsprit-Zeit für die Spitze die bessere Quelle und die Niedrigspritzeit für das Mittelfeld. Vorschlag für den Nutzer: Spitze (Ferrari, Williams, BAR, Renault, McLaren) per Hand aus der alten Spalte übernehmen, wenn das Auto-Verhältnis im Spiel nicht stimmt.
 - Ein Vergleich mit 2002 (Rennsprit nicht verzerrt, Abstand Williams 0,21 s, McLaren 1,06 s) und 2006 (Renault 0,26 s, McLaren 0,51 s) zeigt: ein enges Feld an der Spitze, Mittelfeld 1 bis 2 s.
+
+## Nachtrag aus der Gegenprüfung (2026-12-04)
+
+- Wikipedia bestätigt Regen bzw. abtrocknende Strecke am Freitag in Brasilien, Frankreich und den USA 2003; für Kanada steht es dort nicht, die Zeiten (Median 7 % hinter der Bestzeit) sprechen dafür.
+- Die Freitags-Session 2003 lief in WM-Reihenfolge, die Führenden fuhren zuerst. Die Streckenentwicklung kann die Spitzenteams benachteiligen. Auffällig: Jaguar liegt jetzt vor Toyota und BAR, real war es umgekehrt. Die neuen Werte tauschen also die Sprit-Verzerrung gegen eine kleinere, aber systematische Verzerrung.
+- Die 3-%-Regel für nasse Sitzungen ist eine Setzung; San Marino (2,5 %) bleibt knapp drin.

@@ -296,11 +296,19 @@ def main():
             v = [x for _, x in dd]
             b["autokorr_lag1"] = float(np.corrcoef(v[:-1], v[1:])[0, 1])
             b["r_runde"] = float(np.corrcoef([r for r, _ in dd], v)[0, 1])
+            # lineare Entwicklung ueber die Saison abziehen (Reifenentwicklung/Teamform ist keine Streckeneigenschaft)
+            k, c0 = np.polyfit([r for r, _ in dd], v, 1)
+            for e in trocken:
+                e["diff_tf"] = e["diff"] - (k * e["round"] + c0)
+            rest = [e["diff_tf"] for e in trocken]
+            b["steigung_pro_runde"] = float(k)
+            b["tau_trendfrei"] = max(0.0, float(np.var(rest, ddof=2) - se2)) ** 0.5
+            b["mittel_z2_trendfrei"] = float(np.mean([(e["diff_tf"] / e["se"]) ** 2 for e in trocken]))
         bericht[y] = b
         print(y, {k: (round(v, 3) if isinstance(v, float) else v) for k, v in b.items()})
     # Wiederholbarkeit je Strecke
     wh = {}
-    for variante, schluessel in (("voll", "diff"), ("ohne_top", "diff_ohne_top")):
+    for variante, schluessel in (("voll", "diff"), ("ohne_top", "diff_ohne_top"), ("trendfrei", "diff_tf")):
         je = {}
         for y, an in ergebnis.items():
             je[y] = {e["circuit"]: e[schluessel] for e in an["rennen"].values()

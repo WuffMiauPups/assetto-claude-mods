@@ -290,6 +290,12 @@ def main():
         nt = [e for e in trocken if e["diff_nur_top"] is not None]
         if len(nt) >= 4:
             b["r_voll_nur_top"] = float(np.corrcoef([e["diff"] for e in nt], [e["diff_nur_top"] for e in nt])[0, 1])
+        # Saisonverlauf: Entwicklungs-/Formeffekt statt Streckeneffekt? Lag-1-Autokorrelation und Trend ueber die Runde
+        dd = [(e["round"], e["diff"]) for e in sorted(trocken, key=lambda e: e["round"])]
+        if len(dd) >= 6:
+            v = [x for _, x in dd]
+            b["autokorr_lag1"] = float(np.corrcoef(v[:-1], v[1:])[0, 1])
+            b["r_runde"] = float(np.corrcoef([r for r, _ in dd], v)[0, 1])
         bericht[y] = b
         print(y, {k: (round(v, 3) if isinstance(v, float) else v) for k, v in b.items()})
     # Wiederholbarkeit je Strecke

@@ -19,6 +19,10 @@ local S = ac.storage({
   -- Seitenkasten/Unterboden wirkt in Modus 1 und 2 immer, weil AC das bei keinem Auto modelliert.
 }, 'reliability')
 
+-- Laut CSP-Wiki brauchen Apps fuer physics.* die Streckenfreigabe [_SCRIPTING_PHYSICS] ALLOW_APPS=1 (surfaces.ini).
+-- Ungeprueft, ob das hier gilt: deshalb einmal ins Log schreiben, ob die Physik-API freigegeben ist.
+ac.log('[reliability] physics.allowed() = ' .. tostring(physics.allowed and physics.allowed()))
+
 local function eraForYear(y)
   if y <= 1992 then return '1988_turbo' elseif y <= 1995 then return '1993_1994' elseif y <= 2004 then return '1996_2004'
   elseif y <= 2008 then return '2005_2008' elseif y <= 2013 then return '2009_2013' elseif y <= 2016 then return '2014_2016'

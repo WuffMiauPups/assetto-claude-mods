@@ -1,11 +1,3 @@
-<<<<<<<< HEAD:Gameplay Mods/mechanical-failures/script/script.lua
--- Minimales Physik-Script für Autos ohne eigenes script.lua.
--- Hat das Auto bereits ein script.lua, fügt tools/install.py stattdessen den Block aus script/hook.lua an.
-local Failures = require('failures')
-
-function script.update(dt)
-  Failures.update(dt)
-========
 -- Mechanische Ausfälle (CSP Extended Physics, Modul im Datenordner des Autos)
 -- Eingebunden über script.lua (Autos ohne eigenes Script) oder per Hook am Ende des vorhandenen script.lua.
 -- Geprüft gegen lua-sdk/ac_car_cphys, CSP 0.3.0-preview649: ac.accessCarPhysics() (gas, requestedGearIndex
@@ -180,7 +172,6 @@ function M.reset()
   state = { active = {}, elapsed = 0, warned = {}, logged = {} }
   initialized = false
   DirtyAir.reset()
->>>>>>>> claude/epic-booth-a00c72:Gameplay Mods/mechanical-failures/script/failures.lua
 end
 
 return M

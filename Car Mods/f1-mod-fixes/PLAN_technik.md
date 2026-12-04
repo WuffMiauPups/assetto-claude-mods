@@ -52,22 +52,30 @@ Zu prüfen: ob F1DB diese Session als eigene Tabelle führt (`qualifying-1-resul
 
 ## Phase 3: Quali-Modus 2017 bis 2020 (nach T1)
 
-Im Auto-Script: in Quali-Sessions konstante Zusatzleistung, als Drehmoment `ΔP / ω` mal Gaspedal über `ac.setExtraTorque`. Werte je Motorhersteller in einer Tabelle, Kundenteams wie das Werk (S).
+Entscheidung des Nutzers (2026-12-04): Bonus nur für Mercedes-Motoren, kein Bonus für Renault und Honda. Ferrari nur 2019 mit 20 PS mehr, bis Austin.
 
-| Motor | 2017 | 2018 | 2019 | 2020 bis R7 | ab Monza 2020 |
-|---|---|---|---|---|---|
-| Mercedes | 25 (N) | 25 (N) | 25 (N) | 25 (N) | 0 |
-| Ferrari | 15 (S) | 20 (S) | 35 bis Austin, danach 25 (S) | 0 (B: kein Modus) | 0 |
-| Renault | 10 (N) | 10 (N) | 10 (N) | 10 (N) | 0 |
-| Honda | 5 (N) | 5 (N) | 10 (N) | 10 (N) | 0 |
+Im Auto-Script: in Quali-Sessions konstante Zusatzleistung, als Drehmoment `ΔP / ω` mal Gaspedal über `ac.setExtraTorque`. Kundenteams wie das Werk (S). Ab Monza 2020 (R8) null.
 
-Einordnung: 25 PS sind bei Mercedes 2017 je nach Empfindlichkeit des Satzes 0,25 bis 0,42 s; belegt sind bis 0,35 s für 2017 (B). Für 2018 bis 2020 gibt es keine Zahl.
+Wie groß der Bonus sein soll, ist offen. Der Nutzer nennt 25 PS. Gegengeprüft mit `tools/quali_q3_gewinn.py` (F1DB): wie viel Mercedes von Q2 auf Q3 gegenüber Ferrari und Red Bull gewinnt, Median je Saison.
 
-Ferrari 2019 (Sprit): Der Plan `teams_2019.json` hat Ferrari schon mit 1020 PS gegen 1000 PS bei Mercedes, die 20 PS (N) sind also enthalten. Belegt ist der Vorsprung als etwa 20 PS in Q3 und etwa 10 PS im Rennen. Umsetzung: Basis 1010 PS, Quali-Bonus 10 PS über Mercedes; ab Austin Basis 1000 PS und Bonus wie Mercedes (S).
+| Saison | gegen Ferrari | gegen Red Bull | entspricht etwa | Bemerkung |
+|---|---|---|---|---|
+| 2017 | 0,02 % | 0,04 % | 0 bis 5 PS | praktisch kein Q3-Gewinn messbar |
+| 2018 | 0,07 % | 0,37 % | 20 PS gegen Red Bull, 0 gegen Ferrari | Ferrari legte in Q3 gleich viel zu wie Mercedes |
+| 2019 | 0,18 % | 0,21 % | 10 PS | |
+| 2020 bis R7 | 0,70 % (6 Rennen) | 0,27 % | 15 PS | |
+| 2020 ab R8 | 0,25 % | 0,10 % | 5 PS | nach dem Verbot, Rückgang um 0,17 % |
+| 2021 | 0,27 % | 0,07 % | – | ohne Quali-Modi: so groß ist das Rauschen der Methode |
+
+Umrechnung: 1 % Abstand = 0,85 s; 0,16 s je Prozent Leistung (2017: 0,095). Die Methode überschätzt Mercedes eher, weil Mercedes Q2 oft auf härteren Reifen fuhr.
+
+Folgerung (Empfehlung Claude): 25 PS nur für Mercedes sind nach diesen Daten in jedem Jahr zu viel. Passender wären 2017 0 bis 5, 2018 20, 2019 10, 2020 bis Monza 15 PS. 2018 bräuchte Ferrari denselben Bonus wie Mercedes, sonst liegt Ferrari in der Quali rund 0,3 s zu weit hinten.
+
+Ferrari 2019: `teams_2019.json` führt Ferrari schon mit 1020 PS gegen 1000 PS bei Mercedes; die 20 PS sind also enthalten, und `team_staerke.py` gibt dem Auto dafür entsprechend weniger Abtrieb. Neu ist nur die Stufe ab Austin (R19): minus 20 PS, rund 0,3 s. Vorbehalt: In den Quali-Daten von R19 bis R21 ist kein Einbruch zu sehen (drei Rennen, Ferrari in Q2 sogar vor Mercedes); der Einbruch betraf vor allem die Rennpace in Austin.
 
 Ausweichweg, falls T1 scheitert und T2 gelingt: Basisleistung um den Bonus anheben und im Rennen per `physics.setCarRestrictor` in der App `reliability` zurücknehmen (in das dortige `max(...)` einbauen, braucht T4).
 
-Eingriff: rund 40 `data.acd` neu packen, vorher `.bak`. Vorhandene `script.lua` der RSS-Autos per Hook erweitern (wie `mechanical-failures/tools/install.py`).
+Eingriff: die `data.acd` der Mercedes-motorisierten Team-Autos 2017 bis 2020 neu packen (drei Teams je Jahr), vorher `.bak`. Vorhandene `script.lua` der RSS-Autos per Hook erweitern (wie `mechanical-failures/tools/install.py`).
 
 ## Phase 4: F-Duct 2010 (nach T1)
 

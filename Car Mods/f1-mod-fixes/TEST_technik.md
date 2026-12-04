@@ -1,5 +1,12 @@
 # Tests T1 bis T4 für die Technik-Tricks
 
+## Mit dem Flugschreiber (seit 2026-12-04)
+
+Die App `App Mods/flugschreiber` schreibt Topspeed und Rundenzeit jedes Autos je Runde mit und sichert die
+`[technik]`- und `[reliability]`-Zeilen aus dem CSP-Log. Nach jedem Test `App Mods\flugschreiber\Testlogs einsammeln.bat`
+ausführen und den Test benennen (z. B. "T1 Stufe 1"); Log-Zeilen müssen dann nicht mehr von Hand herausgesucht
+werden. Die Anweisungen unten gelten weiter, das Abschreiben der Ergebnisse entfällt.
+
 **Nichts davon wurde im Spiel ausgeführt.** Das Script (`script/technik.lua`) und der Installer (`tools/technik_script.py`) sind nur statisch geprüft (Syntax, Selbsttest mit einem künstlichen Auto-Ordner). Ob CSP das Script bei KI-Autos ausführt, ob `ac.setExtraTorque` wirkt und ob `ac.setWingGain` Multiplikatoren erwartet, weiß man erst nach diesen Tests.
 
 Alle Befehle im Ordner `Car Mods\f1-mod-fixes\tools`, `<AC>` ist `E:\SteamLibrary\steamapps\common\assettocorsa`. Ohne `--apply` zeigt der Installer nur, was er tun würde. Sicherung: `data.acd.bak` im Auto-Ordner, einmalig.
@@ -42,7 +49,7 @@ Testauto `cim_2008_bmw_sauber` (hat schon ein eigenes `script.lua`, das Technik-
 | `false` auf beiden | App hat keinen Physik-Zugriff: Phase 6 und 7 entfallen, Ausweichweg zu T1 geht nicht |
 | gemischt | Strecken-abhängig (`ALLOW_APPS` in der `surfaces.ini`), nur Strecken mit Freigabe sind brauchbar, Namen der Strecken notieren |
 
-Erwartung nach der Recherche vom 2026-12-04: `true`. Laut CSP-Änderungsprotokoll 0.2.8 ist die Physik-API in Offline-Sessions mit KI erreichbar, und RARE startet bei `false` mit einer Streckenkopie `<layout>_rare` neu, die die Freigabe enthält. Ordner `content\tracks\*_rare` im Spielordner zeigen, ob RARE das getan hat. Die Mess-App `AI Mods/04-lua-behaviour` (Regenlog) schreibt denselben Wert je Session mit.
+Erwartung nach der Recherche vom 2026-12-04: `true`. Laut CSP-Änderungsprotokoll 0.2.8 ist die Physik-API in Offline-Sessions mit KI erreichbar, und RARE startet bei `false` mit einer Streckenkopie `<layout>_rare` neu, die die Freigabe enthält. Ordner `content\tracks\*_rare` im Spielordner zeigen, ob RARE das getan hat. Der Flugschreiber schreibt denselben Wert je Session mit (Feld `physik` in der Startzeile).
 
 ## T3: Nutzt die KI Traktionskontrolle?
 

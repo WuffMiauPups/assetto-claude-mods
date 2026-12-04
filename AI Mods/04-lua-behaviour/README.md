@@ -22,8 +22,6 @@ Die Kunos-Pfadfindung bleibt die Basis. Wie weit die CSP-API Eingriffe in Lenkun
 
 ```
 04-lua-behaviour/
-  minimal-test/regenlog/   Mess-App: schreibt mit, was die KI bei Regen von selbst tut (liest nur)
-  tools/install_app.py     kopiert die Mess-App nach apps/lua/regenlog
   research/                Recherche zum Regen-Renningenieur, mit Gegenprüfung
   behaviour/               (geplant) Zustandsmaschine, Persönlichkeiten, Telemetrie
   personalities/           (geplant) Fahrerprofile als Konfigurationsdateien
@@ -32,7 +30,7 @@ Die Kunos-Pfadfindung bleibt die Basis. Wie weit die CSP-API Eingriffe in Lenkun
 ## Erstes Teilprojekt: Renningenieur für Regen (Stand 2026-12-04)
 
 Ziel: KI-Autos wechseln bei Regen sinnvoll zwischen Slicks, Intermediates und Regenreifen. Gebaut ist bisher nur das
-Messwerkzeug, keine Steuerung. Grund: Die Recherche zeigt, dass drei Stellen die Reifenwahl schon beeinflussen, und
+Messwerkzeug (Flugschreiber), keine Steuerung. Grund: Die Recherche zeigt, dass drei Stellen die Reifenwahl schon beeinflussen, und
 niemand weiß, was davon beim Nutzer wirkt.
 
 Recherche in `research/` (vier Berichte, `kritik_renningenieur.md` hat bei Widerspruch Vorrang):
@@ -70,20 +68,20 @@ Was nach der Gegenprüfung steht:
 
 ## Messung im Spiel (zuerst)
 
-1. Bestand lesen (ändert nichts):
-   `py -3.11 "Car Mods\f1-mod-fixes\tools\reifen_bestand.py" --ac <AC>` aus dem Ordner `Car Mods\f1-mod-fixes\tools`.
-   Ergebnis: `research/bestand_nutzer.md` (Mischungen je Auto, erweiterte Physik, RARE-Einstellungen, CSP-Regen).
-2. Mess-App installieren: `py -3.11 tools\install_app.py --ac <AC>` aus diesem Ordner, im Spiel "Regenlog" in der
-   Apps-Leiste einmal öffnen.
-3. Fahrt A, mit RARE wie gewohnt: Rennen im Regen, Cimmerian 2008 oder 2010, etwa 10 KI-Autos, 8 Runden.
-4. Fahrt B, RARE abgeschaltet, sonst gleich. Wenn das Wetter-System es kann: trocken starten, Regen kommt nach
-   2 bis 3 Runden.
-5. Nach jeder Fahrt die Zeilen sichern (das Log wird beim nächsten Start überschrieben):
-   `findstr /C:"[regenlog]" "%USERPROFILE%\Documents\Assetto Corsa\logs\custom_shaders_patch.log" > regenlog_A.txt`
+Gemessen wird mit der App Flugschreiber (`App Mods/flugschreiber`), die alles Nötige mitschreibt: Mischungen je
+Auto, Regenreifen-Kennzeichen, Boxenwunsch, Stopps, Wetterverlauf, Rundenzeiten nach Nässe, Physik-Zugriff.
 
-Was die Zeilen zeigen: `SESSION` (Physik-Zugriff je Session), `AUTO` (Mischungen, wie CSP sie sieht; eine Mischung,
-die in `bestand_nutzer.md` fehlt, hat CSP erzeugt), `WETTER` (Verlauf der Regenwerte), `MISCHUNG`, `REGENREIFEN`,
-`WILLBOX`, `BOX`, `GASSE` (was die KI tut), `RUNDE` (Rundenzeit mit Mischung und Nässe).
+1. Bestand lesen (ändert nichts), aus `Car Mods\f1-mod-fixes\tools`:
+   `py -3.11 reifen_bestand.py --ac <AC>`. Ergebnis: `research/bestand_nutzer.md` (Mischungen je Auto, erweiterte
+   Physik, RARE-Einstellungen, CSP-Regen). Datei committen und pushen.
+2. Fahrt A, mit RARE wie gewohnt: Rennen im Regen, Cimmerian 2008 oder 2010, etwa 10 KI-Autos, 8 Runden.
+3. Fahrt B, RARE abgeschaltet, sonst gleich. Wenn das Wetter-System es kann: trocken starten, Regen kommt nach
+   2 bis 3 Runden.
+4. Nach jeder Fahrt `App Mods\flugschreiber\Testlogs einsammeln.bat`, Namen "Regen mit RARE" bzw. "Regen ohne RARE".
+
+In der Auswertung zeigen: "Mischungen laut CSP" (eine Mischung, die in `bestand_nutzer.md` fehlt, hat CSP erzeugt),
+"KI-Autos mit Regenreifen beim Start", die Ereignistabelle (wer wechselt wann bei welchem Wasserstand) und "Tempo
+der KI nach Nässe und Mischung" (Grundlage für die Wechselpunkte).
 
 ## Entscheidung danach
 
@@ -96,4 +94,4 @@ die in `bestand_nutzer.md` fehlt, hat CSP erzeugt), `WETTER` (Verlauf der Regenw
 
 ## Status
 
-Mess-App und Bestands-Skript gebaut, mit nachgebauten Werten getestet, im Spiel nicht. Keine Steuerung gebaut.
+Bestands-Skript gebaut, gemessen wird mit dem Flugschreiber (`App Mods/flugschreiber`); beides mit nachgebauten Werten getestet, im Spiel nicht. Keine Steuerung gebaut.

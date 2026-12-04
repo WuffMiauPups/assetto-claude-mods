@@ -71,12 +71,13 @@ die sich mit der ersten echten Rohtelemetrie eichen lassen.
 
 Datei `<gleicher Name>_tel.csv`, eine Zeile je Auto und Abtastschritt: Zeit, Auto, Runde, Rundenzeit, Stelle auf der
 Strecke, Tempo, Gas, Bremse, Lenkradwinkel, Gang, Drehzahl, Quer- und Längs-g, Gierrate, Schwimmwinkel, TC, ABS, DRS
-und je Rad Schlupfverhältnis, normierter Schlupf, Schräglaufwinkel und Radgeschwindigkeit.
+und je Rad Schlupfverhältnis, normierter Schlupf, Schräglaufwinkel und Radgeschwindigkeit. Mit "Erweitert" (Vorgabe
+an) zusätzlich je Rad Federweg, Radlast und Reifenkraft längs und quer, dazu Sprit, KERS-Ladung und Ladedruck.
 
 Im Fenster wählbar: Stufe 0 aus, 1 Spieler, 2 Spieler und das Auto, auf dem die Kamera steht (Vorgabe), 3 alle
 Autos; dazu 2 bis 30 Werte je Sekunde (Vorgabe 10). Um eine KI genau anzusehen, also mit der Kamera auf dieses Auto
-wechseln. Größe: rund 5 MB je Stunde und Auto bei 10 Werten je Sekunde, gepackt etwa ein Fünftel. Stufe 3 mit
-20 Autos ergibt rund 100 MB je Stunde; `sammeln.py` lässt Telemetrie über 20 MB gepackt lokal liegen.
+wechseln. Größe: rund 9 MB je Stunde und Auto bei 10 Werten je Sekunde mit erweiterten Kanälen (ohne rund 5 MB),
+gepackt grob ein Viertel bis ein Fünftel (Schätzung). Stufe 3 mit 20 Autos ergibt rund 180 MB je Stunde; `sammeln.py` lässt Telemetrie über 20 MB gepackt lokal liegen.
 
 Zusätzlich `<gleicher Name>_csplog.txt`: die Zeilen anderer Scripts aus dem CSP-Log (`[technik]`, `[reliability]`,
 Zeilen mit "error"). Das CSP-Log wird beim nächsten Spielstart überschrieben, deshalb sichert die App diese Zeilen
@@ -107,8 +108,10 @@ Durchdrehen), `--a 3:5 --b 3:9` vergleicht zwei Runden desselben Autos, `--png b
 ## Grenzen
 
 - Die Rohtelemetrie ist so fein wie die Abtastrate (höchstens 30 Werte je Sekunde, begrenzt durch die Bildrate).
-  Für Fahrweise und Vergleiche reicht das, für Fahrwerksschwingungen nicht. Federwege, Radlasten und Reifenkräfte
-  gibt die Schnittstelle her, sie sind noch nicht in der Datei.
+  Für Fahrweise und Vergleiche reicht das, für Fahrwerksschwingungen nicht.
+- Nicht aufgezeichnet: Flügelkräfte und Abtrieb (für fremde Autos nicht lesbar), innere Werte der Auto-Scripts,
+  Reifentemperaturen im Zehntelsekunden-Takt (stehen je Runde in der Rundenzeile), Eingaben am Lenkrad vor der
+  Verarbeitung durch das Spiel.
 - Die Werte der KI-Autos kommen aus dem Bild-Takt, nicht aus dem Physik-Takt. Sehr kurze Blockierer (unter etwa
   0,05 s) können fehlen.
 - Die App sieht, was die CSP-Schnittstelle zeigt. Das Zusatzmoment des Technik-Scripts sieht sie nicht direkt,
@@ -121,6 +124,6 @@ Durchdrehen), `--a 3:5 --b 3:9` vergleicht zwei Runden desselben Autos, `--png b
 
 ## Status
 
-Version 0.2, gebaut und mit nachgebauten Spielwerten getestet (LuaJIT, 12 Autos, Quali und Regenrennen, erzwungene
+Version 0.3, gebaut und mit nachgebauten Spielwerten getestet (LuaJIT, 12 Autos, Quali und Regenrennen, erzwungene
 Blockierer, Durchdreher und Querstehen, beide Schreibwege der Rohtelemetrie), im Spiel nicht.
 Erster Schritt: installieren, zwei Minuten fahren, einsammeln, prüfen, ob ein Ordner unter `Testlogs/` entsteht.

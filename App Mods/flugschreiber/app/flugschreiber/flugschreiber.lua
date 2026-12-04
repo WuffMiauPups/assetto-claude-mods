@@ -10,7 +10,7 @@
 -- Fahrweise aller Autos steckt je Runde im Feld "f" (Gasanteile, Blockierer, Durchdreher, Rutschen, TC, ABS ...).
 -- Rohtelemetrie (Lenkung, Pedale, Schlupf je Rad ...) gewaehlter Autos: <gleicher Name>_tel.csv, Spalten siehe TEL_HEADER.
 
-local APP_VERSION = '0.2'
+local APP_VERSION = '0.3'
 local SESSION = { [0] = 'Undefined', 'Practice', 'Qualify', 'Race', 'Hotlap', 'TimeAttack', 'Drift', 'Drag' }
 local FLUSH_PERIOD = 10       -- Sekunden zwischen zwei Schreibvorgaengen
 local RAIN_PERIOD = 15        -- Sekunden zwischen Wetterzeilen bei Naesse
@@ -31,8 +31,10 @@ local TEL_PART = 30           -- Sekunden je Teildatei, falls Anhaengen nicht mo
 local TEL_MODES = { [0] = 'aus', 'Spieler', 'Spieler und Kamera-Auto', 'alle Autos' }
 local TEL_HEADER = 't,i,runde,rz,sp,kmh,gas,bremse,lenk,gang,rpm,glat,glang,gier,schwimm,tc,abs,drs,'
   .. 'sr0,sr1,sr2,sr3,nd0,nd1,nd2,nd3,sa0,sa1,sa2,sa3,wr0,wr1,wr2,wr3'
+-- Erweiterte Kanaele (abschaltbar): Federweg in mm, Radlast in N, Reifenkraft laengs und quer in N, Sprit, KERS, Ladedruck
+local TEL_HEADER_EXT = ',fw0,fw1,fw2,fw3,last0,last1,last2,last3,fx0,fx1,fx2,fx3,fy0,fy1,fy2,fy3,sprit,kers,turbo'
 
-local cfg = ac.storage({ spur = false, spurSek = 2, csplog = true, telModus = 2, telHz = 10 })
+local cfg = ac.storage({ spur = false, spurSek = 2, csplog = true, telModus = 2, telHz = 10, telErweitert = true })
 local dir = ac.getFolder(ac.FolderID.Logs) .. '/flugschreiber'
 local cspLogPath = ac.getFolder(ac.FolderID.Logs) .. '/custom_shaders_patch.log'
 
@@ -45,6 +47,7 @@ local lastSession, restartPending, started = -1, false, false
 local cars = {}
 local note = ''
 local telBuf, telMode, telPart, lastTel, lastTelFlush, telRows = {}, nil, 0, 0, 0, 0
+local telExt, telHeader = true, ''
 local EMPTY = {}
 
 -- ---------------------------------------------------------------- JSON, bewusst klein gehalten
@@ -241,6 +244,8 @@ local function startSession(sim)
   lines, cars = {}, {}
   errorsSeen, errorCount = {}, 0   -- jede Datei nennt ihre Fehler selbst
   telBuf, telMode, telPart, telRows, lastTelFlush = {}, nil, 0, 0, clock
+  telExt = cfg.telErweitert ~= false     -- gilt fuer die ganze Session, damit die Spalten einer Datei gleich bleiben
+  telHeader = TEL_HEADER .. (telExt and TEL_HEADER_EXT or '')
   local idx, typ = sim.currentSessionIndex or 0, SESSION[sim.raceSessionType] or tostring(sim.raceSessionType)
   local track = tostring(ac.getTrackFullID and ac.getTrackFullID('-') or ac.getTrackID()):gsub('[^%w_%-]', '_')
   local stamp = safe(os.date, '%Y%m%d-%H%M%S') or tostring(math.floor(sim.systemTime or 0))
@@ -254,7 +259,7 @@ local function startSession(sim)
     runden = ses and ses.laps or -1, minuten = ses and r(ses.durationMinutes, 1) or -1,
     physik = allowed(), io = tostring(safe(io.available)), autos = sim.carsCount, online = sim.isOnlineRace,
     wetter = weather(sim), spur = cfg.spur and cfg.spurSek or 0,
-    telemetrie = TEL_MODES[cfg.telModus or 0] or '?', hz = cfg.telHz,
+    telemetrie = TEL_MODES[cfg.telModus or 0] or '?', hz = cfg.telHz, erweitert = telExt,
   })
   for i = 0, sim.carsCount - 1 do
     local car = ac.getCar(i)
@@ -436,6 +441,14 @@ local function telRow(i, car)
   local kmh = car.speedKmh or 0
   local phys = car.physicsAvailable
   local function wr(k) return math.abs(w[k].angularSpeed or 0) * (w[k].tyreRadius or 0.33) * 3.6 end
+  local ext = ''
+  if telExt then
+    ext = string.format(',%.1f,%.1f,%.1f,%.1f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.2f,%.2f,%.2f',
+      (w[0].suspensionTravel or 0) * 1000, (w[1].suspensionTravel or 0) * 1000, (w[2].suspensionTravel or 0) * 1000,
+      (w[3].suspensionTravel or 0) * 1000, w[0].load or 0, w[1].load or 0, w[2].load or 0, w[3].load or 0,
+      w[0].fx or 0, w[1].fx or 0, w[2].fx or 0, w[3].fx or 0, w[0].fy or 0, w[1].fy or 0, w[2].fy or 0, w[3].fy or 0,
+      car.fuel or 0, car.kersCharge or 0, car.turboBoost or 0)
+  end
   return string.format('%.2f,%d,%d,%.2f,%.5f,%.1f,%.2f,%.2f,%.1f,%d,%d,%.2f,%.2f,%.3f,%.1f,%d,%d,%d,'
     .. '%.3f,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f,%.2f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f',
     clock, i, car.lapCount or 0, (car.lapTimeMs or 0) / 1000, car.splinePosition or 0, kmh, car.gas or 0, car.brake or 0,
@@ -444,7 +457,7 @@ local function telRow(i, car)
     (phys and car.tractionControlInAction) and 1 or 0, (phys and car.absInAction) and 1 or 0, (phys and car.drsActive) and 1 or 0,
     w[0].slipRatio or 0, w[1].slipRatio or 0, w[2].slipRatio or 0, w[3].slipRatio or 0,
     w[0].ndSlip or 0, w[1].ndSlip or 0, w[2].ndSlip or 0, w[3].ndSlip or 0,
-    w[0].slipAngle or 0, w[1].slipAngle or 0, w[2].slipAngle or 0, w[3].slipAngle or 0, wr(0), wr(1), wr(2), wr(3))
+    w[0].slipAngle or 0, w[1].slipAngle or 0, w[2].slipAngle or 0, w[3].slipAngle or 0, wr(0), wr(1), wr(2), wr(3)) .. ext
 end
 
 function telWrite(force)
@@ -452,7 +465,7 @@ function telWrite(force)
   if telMode == nil then
     local ok, f = pcall(io.open, fileBase .. '_tel.csv', 'a')
     if ok and f then
-      f:write(TEL_HEADER .. '\n')
+      f:write(telHeader .. '\n')
       f:close()
       telMode = 'anhaengen'
     else
@@ -469,7 +482,7 @@ function telWrite(force)
   else
     if not force and clock - lastTelFlush < TEL_PART then return end
     telPart = telPart + 1
-    pcall(io.save, string.format('%s_tel_p%04d.csv', fileBase, telPart), TEL_HEADER .. '\n' .. table.concat(telBuf, '\n') .. '\n')
+    pcall(io.save, string.format('%s_tel_p%04d.csv', fileBase, telPart), telHeader .. '\n' .. table.concat(telBuf, '\n') .. '\n')
   end
   telBuf, lastTelFlush = {}, clock
 end
@@ -598,6 +611,9 @@ function script.windowMain(dt)
   cfg.telModus = ui.slider('##telmodus', cfg.telModus or 0, 0, 3, 'Stufe %.0f', true)
   if (cfg.telModus or 0) > 0 then
     cfg.telHz = ui.slider('##telhz', cfg.telHz or 10, 2, 30, '%.0f Werte je Sekunde', true)
+    if ui.checkbox('Erweitert: Federweg, Radlast, Reifenkraefte, Sprit, KERS (ab naechster Session)', cfg.telErweitert) then
+      cfg.telErweitert = not cfg.telErweitert
+    end
   end
   if ui.checkbox('Spur aufzeichnen (Position und Tempo aller Autos)', cfg.spur) then cfg.spur = not cfg.spur end
   if cfg.spur then

@@ -9,7 +9,8 @@ Spalten der Datei: t, i (Auto), runde (beendete Runden), rz (laufende Rundenzeit
 0 bis 1), kmh, gas, bremse, lenk (Lenkradwinkel in Grad), gang, rpm, glat, glang (g), gier (rad/s), schwimm
 (Schwimmwinkel in Grad), tc, abs, drs, je Rad 0 bis 3 (vorn links, vorn rechts, hinten links, hinten rechts):
 sr (Schlupfverhältnis), nd (normierter Schlupf, über 1 = über dem Haftlimit), sa (Schräglaufwinkel), wr
-(Radgeschwindigkeit km/h). Runde n in der Datei ist die Runde, die läuft, während n Runden beendet sind.
+(Radgeschwindigkeit km/h); wenn "Erweitert" an war, zusätzlich fw (Federweg mm), last (Radlast N), fx, fy (Reifenkraft
+längs, quer in N), sprit, kers, turbo. Runde n in der Datei ist die Runde, die läuft, während n Runden beendet sind.
 """
 import argparse
 import csv

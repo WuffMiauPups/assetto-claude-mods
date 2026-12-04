@@ -5,6 +5,8 @@
 
 Was eingesammelt wird (nur Neues, was noch in keinem Ordner unter Testlogs/ liegt):
 - Flugschreiber-Dateien aus Dokumente\\Assetto Corsa\\logs\\flugschreiber (.jsonl und _csplog.txt)
+- Rohtelemetrie (_tel.csv, auch in Teildateien) je Session zusammengefügt und gepackt als _tel.csv.gz; über
+  20 MB gepackt bleibt sie lokal liegen (--telemetrie-immer nimmt sie trotzdem mit)
 - die markierten Zeilen des aktuellen CSP-Logs ([technik], [reliability], [flugschreiber], Zeilen mit "error")
 - out\\race_out.json (Ergebnis der letzten Session, wie AC es schreibt), wenn es sich geändert hat
 - zustand.md: was im Spielordner installiert ist (Apps, RARE-Version, je Auto der Session: Gewicht, erweiterte
@@ -17,18 +19,21 @@ lässt ihn stehen). Im Spielordner wird nichts geändert.
 """
 import argparse
 import datetime as dt
+import gzip
 import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 ZIEL = REPO / "Testlogs"
 AC_STANDARD = r"E:\SteamLibrary\steamapps\common\assettocorsa"
+TEL_GRENZE_MB = 20
 TAGS = ("[technik]", "[reliability]", "[flugschreiber]", "[failures]", "[dirty")
 sys.path.insert(0, str(REPO / "Car Mods" / "f1-mod-fixes" / "tools"))
 
@@ -124,6 +129,7 @@ def main():
     ap.add_argument("--ac", default=AC_STANDARD)
     ap.add_argument("--doku", help="Ordner 'Assetto Corsa' unter Dokumente (wird sonst gesucht)")
     ap.add_argument("--push", action="store_true", help="Ordner committen und pushen")
+    ap.add_argument("--telemetrie-immer", action="store_true", help="Rohtelemetrie auch über der Größengrenze mitnehmen")
     ap.add_argument("--namen-behalten", action="store_true", help="Spielernamen nicht durch 'Spieler' ersetzen")
     a = ap.parse_args()
     doku = Path(a.doku) if a.doku else dokumente()
@@ -143,6 +149,28 @@ def main():
                     text = spieler_ersetzen(text)
                 autos |= set(re.findall(r'"e":"auto".*?"id":"([^"]+)"', text))
             neu.append((p.name, text))
+    tel = defaultdict(list)
+    for p in sorted(quelle.glob("*_tel*.csv")) if quelle.is_dir() else []:
+        m = re.match(r"(.*)_tel(?:_p\d+)?\.csv$", p.name)
+        if m:
+            tel[m.group(1)].append(p)
+    for base, teile in tel.items():
+        name = base + "_tel.csv.gz"
+        if name in namen:
+            continue
+        kopf, zeilen = None, []
+        for p in teile:
+            inhalt = p.read_text(encoding="utf8", errors="replace").splitlines()
+            if inhalt and kopf is None:
+                kopf = inhalt[0]
+            zeilen += [x for x in inhalt if x and not x.startswith("t,")]
+        if not zeilen:
+            continue
+        roh = gzip.compress(("\n".join([kopf] + zeilen) + "\n").encode("utf8"), mtime=0)
+        if len(roh) > TEL_GRENZE_MB * 1e6 and not a.telemetrie_immer:
+            print(f"Rohtelemetrie {name}: {len(roh) / 1e6:.0f} MB gepackt, bleibt lokal (--telemetrie-immer nimmt sie mit)")
+            continue
+        neu.append((name, roh))
     csp = doku / "logs" / "custom_shaders_patch.log"
     if csp.is_file():
         zeilen = csp.read_text(encoding="utf8", errors="replace").splitlines()

@@ -7,8 +7,10 @@
 -- Einsammeln und ins Repo bringen: tools/sammeln.py, auswerten: tools/auswerten.py.
 --
 -- Ereignisse (Feld "e"): start, auto, runde, ereignis, wetter, spur, marke, ende. Feld "t" = Sekunden seit App-Start.
+-- Fahrweise aller Autos steckt je Runde im Feld "f" (Gasanteile, Blockierer, Durchdreher, Rutschen, TC, ABS ...).
+-- Rohtelemetrie (Lenkung, Pedale, Schlupf je Rad ...) gewaehlter Autos: <gleicher Name>_tel.csv, Spalten siehe TEL_HEADER.
 
-local APP_VERSION = '0.1'
+local APP_VERSION = '0.2'
 local SESSION = { [0] = 'Undefined', 'Practice', 'Qualify', 'Race', 'Hotlap', 'TimeAttack', 'Drift', 'Drag' }
 local FLUSH_PERIOD = 10       -- Sekunden zwischen zwei Schreibvorgaengen
 local RAIN_PERIOD = 15        -- Sekunden zwischen Wetterzeilen bei Naesse
@@ -18,7 +20,19 @@ local CSPLOG_PERIOD = 300
 local CSPLOG_TAGS = { '[technik]', '[reliability]', '[flugschreiber]', '[failures]', '[dirty' }
 local CSPLOG_MAX_ERRORS = 200
 
-local cfg = ac.storage({ spur = false, spurSek = 2, csplog = true })
+-- Schwellen fuer die Fahrweise. Radgeschwindigkeit = |Winkelgeschwindigkeit| x Reifenradius, verglichen mit dem Tempo.
+local LOCK_RATIO = 0.80       -- Rad dreht langsamer als 80 % des Tempos beim Bremsen = blockiert
+local SPIN_RATIO = 1.20       -- Rad dreht schneller als 120 % des Tempos beim Gasgeben = dreht durch
+local LOCK_MIN_S, SPIN_MIN_S, SLIDE_MIN_S = 0.15, 0.25, 0.30   -- Mindestdauer, ab der ein Ereignis zaehlt
+local SLIDE_DEG = 8           -- Schwimmwinkel (Auto quer zur Fahrtrichtung) ab dem "quer" zaehlt
+local EVENTS_PER_LAP = 25     -- hoechstens so viele Fahrweise-Ereignisse je Auto und Runde in die Datei
+local TEL_FLUSH = 2           -- Sekunden zwischen zwei Schreibvorgaengen der Rohtelemetrie
+local TEL_PART = 30           -- Sekunden je Teildatei, falls Anhaengen nicht moeglich ist
+local TEL_MODES = { [0] = 'aus', 'Spieler', 'Spieler und Kamera-Auto', 'alle Autos' }
+local TEL_HEADER = 't,i,runde,rz,sp,kmh,gas,bremse,lenk,gang,rpm,glat,glang,gier,schwimm,tc,abs,drs,'
+  .. 'sr0,sr1,sr2,sr3,nd0,nd1,nd2,nd3,sa0,sa1,sa2,sa3,wr0,wr1,wr2,wr3'
+
+local cfg = ac.storage({ spur = false, spurSek = 2, csplog = true, telModus = 2, telHz = 10 })
 local dir = ac.getFolder(ac.FolderID.Logs) .. '/flugschreiber'
 local cspLogPath = ac.getFolder(ac.FolderID.Logs) .. '/custom_shaders_patch.log'
 
@@ -30,6 +44,7 @@ local lastRain = { -1, -1, -1 }
 local lastSession, restartPending, started = -1, false, false
 local cars = {}
 local note = ''
+local telBuf, telMode, telPart, lastTel, lastTelFlush, telRows = {}, nil, 0, 0, 0, 0
 local EMPTY = {}
 
 -- ---------------------------------------------------------------- JSON, bewusst klein gehalten
@@ -47,7 +62,7 @@ local function str(s)
   end) .. '"'
 end
 
-local enc
+local enc, driveSummary, telWrite   -- weiter unten definiert, vorher schon benutzt
 local function encBody(t)
   local out = {}
   for k, v in pairs(t) do out[#out + 1] = str(k) .. ':' .. enc(v) end
@@ -161,8 +176,15 @@ local function splits(car)
   return #out > 0 and out or EMPTY
 end
 
+local function newDrive()
+  return { T = 0, full = 0, part = 0, coast = 0, brake = 0, lockF = 0, lockR = 0, nLock = 0, spin = 0, nSpin = 0,
+    slide = 0, nSlide = 0, limF = 0, limR = 0, ndF = 0, ndR = 0, tc = 0, abs = 0, limiter = 0, drs = 0, shifts = 0,
+    steer = 0, gLat = 0, gBrake = 0, gAcc = 0, vmin = 1e9, ev = 0 }
+end
+
 local function newState(car)
   return {
+    d = newDrive(), gear = car.gear, lockT = 0, spinT = 0, slideT = 0, slideMax = 0,
     compound = car.compoundIndex, rainTyres = car.isAIUsingRainTyres, toPits = car.isAIGoingToPits,
     inPit = car.isInPit, inPitlane = car.isInPitlane, laps = car.lapCount, retired = car.isRetired,
     engineDead = (car.engineLifeLeft or 1) <= 0,
@@ -208,7 +230,8 @@ local function endSession(reason)
     res[#res + 1] = { i = i, pos = st.pos, runden = st.laps, best = st.best, stopps = st.stops, aus = st.retired }
   end
   table.sort(res, function(a, b) return a.i < b.i end)
-  emit('ende', { grund = reason, autos = #res > 0 and res or EMPTY })
+  emit('ende', { grund = reason, autos = #res > 0 and res or EMPTY, telemetrie = telRows })
+  guard('telemetrie schreiben', telWrite, true)
   saveCspLog()
   flush(true)
 end
@@ -217,6 +240,7 @@ local function startSession(sim)
   endSession('neue Session')
   lines, cars = {}, {}
   errorsSeen, errorCount = {}, 0   -- jede Datei nennt ihre Fehler selbst
+  telBuf, telMode, telPart, telRows, lastTelFlush = {}, nil, 0, 0, clock
   local idx, typ = sim.currentSessionIndex or 0, SESSION[sim.raceSessionType] or tostring(sim.raceSessionType)
   local track = tostring(ac.getTrackFullID and ac.getTrackFullID('-') or ac.getTrackID()):gsub('[^%w_%-]', '_')
   local stamp = safe(os.date, '%Y%m%d-%H%M%S') or tostring(math.floor(sim.systemTime or 0))
@@ -230,6 +254,7 @@ local function startSession(sim)
     runden = ses and ses.laps or -1, minuten = ses and r(ses.durationMinutes, 1) or -1,
     physik = allowed(), io = tostring(safe(io.available)), autos = sim.carsCount, online = sim.isOnlineRace,
     wetter = weather(sim), spur = cfg.spur and cfg.spurSek or 0,
+    telemetrie = TEL_MODES[cfg.telModus or 0] or '?', hz = cfg.telHz,
   })
   for i = 0, sim.carsCount - 1 do
     local car = ac.getCar(i)
@@ -310,6 +335,161 @@ local function updateEvents(i, car, st, sim)
   st.engineDead = dead
 end
 
+-- Fahrweise: laeuft fuer jedes Auto in jedem Frame, schreibt nur Zaehler fort und meldet laengere Episoden.
+local function episode(i, car, st, d, key, active, dt, minS, typ, extra)
+  if active then
+    if st[key] == 0 then st[key .. 'Sp'], st[key .. 'Kmh'] = car.splinePosition or 0, car.speedKmh or 0 end
+    st[key] = st[key] + dt
+  elseif st[key] > 0 then
+    if st[key] >= minS then
+      d[extra.count] = d[extra.count] + 1
+      if d.ev < EVENTS_PER_LAP then
+        d.ev = d.ev + 1
+        local data = { dauer = r(st[key], 2), kmh = r(st[key .. 'Kmh'], 0), von = r(st[key .. 'Sp'], 4) }
+        if extra.fill then extra.fill(data) end
+        carEvent(i, car, typ, data)
+      end
+    end
+    st[key] = 0
+  end
+end
+
+local function updateDrive(i, car, st, sim, dt)
+  if car.isInPitlane then return end
+  local d, gas, brake, kmh = st.d, car.gas or 0, car.brake or 0, car.speedKmh or 0
+  d.T = d.T + dt
+  if brake >= 0.05 then d.brake = d.brake + dt
+  elseif gas >= 0.98 then d.full = d.full + dt
+  elseif gas < 0.05 then d.coast = d.coast + dt
+  else d.part = d.part + dt end
+  if kmh < d.vmin then d.vmin = kmh end
+
+  local lockF, lockR, spin = false, false, false
+  local ms = math.max(kmh / 3.6, 1)
+  if kmh > 20 then
+    for w = 0, 3 do
+      local wh = car.wheels[w]
+      local ratio = math.abs(wh.angularSpeed or 0) * (wh.tyreRadius or 0.33) / ms
+      if brake > 0.1 and kmh > 40 and ratio < LOCK_RATIO then
+        if w < 2 then lockF = true else lockR = true end
+      end
+      if gas > 0.2 and ratio > SPIN_RATIO then spin = true end
+    end
+  end
+  if lockF then d.lockF = d.lockF + dt end
+  if lockR then d.lockR = d.lockR + dt end
+  if spin then d.spin = d.spin + dt end
+  st.lockAxle = (lockF or lockR) and ((lockF and lockR) and 'beide' or (lockF and 'vorn' or 'hinten')) or st.lockAxle
+  episode(i, car, st, d, 'lockT', lockF or lockR, dt, LOCK_MIN_S, 'blockiert',
+    { count = 'nLock', fill = function(x) x.achse = st.lockAxle end })
+  episode(i, car, st, d, 'spinT', spin, dt, SPIN_MIN_S, 'durchdreher', { count = 'nSpin' })
+
+  local ndF = math.max(car.wheels[0].ndSlip or 0, car.wheels[1].ndSlip or 0)
+  local ndR = math.max(car.wheels[2].ndSlip or 0, car.wheels[3].ndSlip or 0)
+  if kmh > 40 then
+    if ndF > 1 then d.limF = d.limF + dt end
+    if ndR > 1 then d.limR = d.limR + dt end
+    if ndF > d.ndF then d.ndF = ndF end
+    if ndR > d.ndR then d.ndR = ndR end
+  end
+
+  local lv = car.localVelocity
+  local angle = kmh > 60 and math.abs(math.deg(math.atan2(lv.x, math.abs(lv.z)))) or 0
+  local sliding = angle > SLIDE_DEG
+  if sliding then
+    d.slide = d.slide + dt
+    if angle > st.slideMax then st.slideMax = angle end
+  end
+  episode(i, car, st, d, 'slideT', sliding, dt, SLIDE_MIN_S, 'quer',
+    { count = 'nSlide', fill = function(x) x.winkel = r(st.slideMax, 1) st.slideMax = 0 end })
+
+  if car.physicsAvailable then
+    if car.tractionControlInAction then d.tc = d.tc + dt end
+    if car.absInAction then d.abs = d.abs + dt end
+    if car.drsActive then d.drs = d.drs + dt end
+  end
+  if car.isEngineLimiterOn then d.limiter = d.limiter + dt end
+  if car.gear ~= st.gear then d.shifts, st.gear = d.shifts + 1, car.gear end
+  if kmh > 30 and math.abs(car.steer or 0) > d.steer then d.steer = math.abs(car.steer) end
+  local acc = car.acceleration
+  if math.abs(acc.x) > d.gLat then d.gLat = math.abs(acc.x) end
+  if -acc.z > d.gBrake then d.gBrake = -acc.z end
+  if acc.z > d.gAcc then d.gAcc = acc.z end
+end
+
+-- Zusammenfassung der Fahrweise einer Runde. Anteile in Prozent der Zeit auf der Strecke, Zeiten in Sekunden.
+function driveSummary(d)
+  local T = math.max(d.T, 0.001)
+  return {
+    zeit = r(d.T, 1), vollgas = r(d.full / T * 100, 1), teilgas = r(d.part / T * 100, 1), rollen = r(d.coast / T * 100, 1),
+    bremse = r(d.brake / T * 100, 1), block_n = d.nLock, block_v = r(d.lockF, 2), block_h = r(d.lockR, 2),
+    spin_n = d.nSpin, spin_s = r(d.spin, 2), quer_n = d.nSlide, quer_s = r(d.slide, 2), limit_v = r(d.limF, 2),
+    limit_h = r(d.limR, 2), nd_v = r(d.ndF, 2), nd_h = r(d.ndR, 2), tc = r(d.tc, 2), abs = r(d.abs, 2),
+    begrenzer = r(d.limiter, 2), drs = r(d.drs, 1), schalt = d.shifts, lenk = r(d.steer, 0), glat = r(d.gLat, 2),
+    gbrems = r(d.gBrake, 2), gbeschl = r(d.gAcc, 2), vmin = r(d.vmin < 1e8 and d.vmin or 0, 0),
+  }
+end
+
+-- Rohtelemetrie: eine Zeile je gewaehltem Auto und Abtastschritt.
+local function telRow(i, car)
+  local lv, acc, w = car.localVelocity, car.acceleration, car.wheels
+  local kmh = car.speedKmh or 0
+  local phys = car.physicsAvailable
+  local function wr(k) return math.abs(w[k].angularSpeed or 0) * (w[k].tyreRadius or 0.33) * 3.6 end
+  return string.format('%.2f,%d,%d,%.2f,%.5f,%.1f,%.2f,%.2f,%.1f,%d,%d,%.2f,%.2f,%.3f,%.1f,%d,%d,%d,'
+    .. '%.3f,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f,%.2f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f',
+    clock, i, car.lapCount or 0, (car.lapTimeMs or 0) / 1000, car.splinePosition or 0, kmh, car.gas or 0, car.brake or 0,
+    car.steer or 0, car.gear or 0, car.rpm or 0, acc.x, acc.z, car.localAngularVelocity.y,
+    kmh > 20 and math.deg(math.atan2(lv.x, math.abs(lv.z))) or 0,
+    (phys and car.tractionControlInAction) and 1 or 0, (phys and car.absInAction) and 1 or 0, (phys and car.drsActive) and 1 or 0,
+    w[0].slipRatio or 0, w[1].slipRatio or 0, w[2].slipRatio or 0, w[3].slipRatio or 0,
+    w[0].ndSlip or 0, w[1].ndSlip or 0, w[2].ndSlip or 0, w[3].ndSlip or 0,
+    w[0].slipAngle or 0, w[1].slipAngle or 0, w[2].slipAngle or 0, w[3].slipAngle or 0, wr(0), wr(1), wr(2), wr(3))
+end
+
+function telWrite(force)
+  if #telBuf == 0 or not fileBase or not ioOk then return end
+  if telMode == nil then
+    local ok, f = pcall(io.open, fileBase .. '_tel.csv', 'a')
+    if ok and f then
+      f:write(TEL_HEADER .. '\n')
+      f:close()
+      telMode = 'anhaengen'
+    else
+      telMode = 'teile'
+    end
+  end
+  if telMode == 'anhaengen' then
+    if not force and clock - lastTelFlush < TEL_FLUSH then return end
+    local ok, f = pcall(io.open, fileBase .. '_tel.csv', 'a')
+    if ok and f then
+      f:write(table.concat(telBuf, '\n') .. '\n')
+      f:close()
+    end
+  else
+    if not force and clock - lastTelFlush < TEL_PART then return end
+    telPart = telPart + 1
+    pcall(io.save, string.format('%s_tel_p%04d.csv', fileBase, telPart), TEL_HEADER .. '\n' .. table.concat(telBuf, '\n') .. '\n')
+  end
+  telBuf, lastTelFlush = {}, clock
+end
+
+local function telSample(sim)
+  local mode = cfg.telModus or 0
+  if mode == 0 or clock - lastTel < 1 / math.max(cfg.telHz or 10, 1) then return end
+  lastTel = clock
+  local focus = sim.focusedCar or -1
+  for i = 0, sim.carsCount - 1 do
+    if mode == 3 or i == 0 or (mode == 2 and i == focus) then
+      local car = ac.getCar(i)
+      if car and not car.isInPit then
+        telBuf[#telBuf + 1] = telRow(i, car)
+        telRows = telRows + 1
+      end
+    end
+  end
+end
+
 local function updateLap(i, car, st, sim)
   if car.lapCount ~= st.laps then
     if car.lapCount > st.laps then
@@ -323,9 +503,14 @@ local function updateLap(i, car, st, sim)
         sprit = r(car.fuel, 2), verbrauch = r(st.fuel - (car.fuel or 0), 2), verschleiss = wheelValues(car, 'tyreWear', 4),
         vkm = wheelValues(car, 'tyreVirtualKM', 2), kern = wheelValues(car, 'tyreCoreTemperature', 0),
         wasser = wheelValues(car, 'waterThickness', 4), motor = r(car.engineLifeLeft, 0), w = weather(sim),
+        ti = wheelValues(car, 'tyreInsideTemperature', 0), tm = wheelValues(car, 'tyreMiddleTemperature', 0),
+        ta = wheelValues(car, 'tyreOutsideTemperature', 0), druck = wheelValues(car, 'tyrePressure', 1),
+        platt = wheelValues(car, 'tyreFlatSpot', 3), grain = wheelValues(car, 'tyreGrain', 2),
+        blister = wheelValues(car, 'tyreBlister', 2), bremst = wheelValues(car, 'brakeTemperature', 0), f = driveSummary(st.d),
       })
     end
     st.laps, st.vmax, st.vmaxPos, st.offs, st.contacts = car.lapCount, 0, 0, 0, 0
+    st.d = newDrive()
     st.pitLap, st.fuel = car.isInPitlane, car.fuel or 0
   end
 end
@@ -333,7 +518,7 @@ end
 function script.update(dt)
   clock = clock + dt
   local sim = ac.getSim()
-  if not sim or sim.isReplayActive then return end
+  if not sim or sim.isReplayActive or sim.isPaused then return end
 
   if not started or restartPending or sim.currentSessionIndex ~= lastSession then
     started, restartPending, lastSession = true, false, sim.currentSessionIndex
@@ -357,6 +542,7 @@ function script.update(dt)
       if st then
         guard('bewegung', updateMotion, i, car, st, sim)
         guard('ereignisse', updateEvents, i, car, st, sim)
+        guard('fahrweise', updateDrive, i, car, st, sim, dt)
         guard('runde', updateLap, i, car, st, sim)
       end
     end
@@ -372,6 +558,9 @@ function script.update(dt)
     end
     emit('spur', { p = p, v = v })
   end
+
+  guard('telemetrie', telSample, sim)
+  guard('telemetrie schreiben', telWrite, false)
 
   if (lastCspLog < 0 and clock > CSPLOG_FIRST) or (lastCspLog >= 0 and clock - lastCspLog > CSPLOG_PERIOD) then saveCspLog() end
   flush(false)
@@ -404,6 +593,12 @@ function script.windowMain(dt)
   ui.sameLine()
   if ui.button('Ordner zeigen') and fileBase then pcall(os.showInExplorer, fileBase .. '.jsonl') end
   ui.separator()
+  ui.text('Rohtelemetrie (Lenkung, Pedale, Schlupf je Rad): ' .. (TEL_MODES[cfg.telModus or 0] or '?')
+    .. string.format(', %d Zeilen', telRows))
+  cfg.telModus = ui.slider('##telmodus', cfg.telModus or 0, 0, 3, 'Stufe %.0f', true)
+  if (cfg.telModus or 0) > 0 then
+    cfg.telHz = ui.slider('##telhz', cfg.telHz or 10, 2, 30, '%.0f Werte je Sekunde', true)
+  end
   if ui.checkbox('Spur aufzeichnen (Position und Tempo aller Autos)', cfg.spur) then cfg.spur = not cfg.spur end
   if cfg.spur then
     cfg.spurSek = ui.slider('##spursek', cfg.spurSek, 1, 10, 'alle %.0f s', true)

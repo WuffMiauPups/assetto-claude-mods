@@ -127,6 +127,36 @@ def session(pfad, mit_spieler, plan_index):
                  f"{d['neben']} | {d['kontakt']} | {fmt(d['verschleiss'])} | {fmt(d['verbrauch'])} |")
     z.append("")
 
+    # Fahrweise: Median der sauberen Runden je Auto, Zähler als Mittel je Runde
+    def fw(rs, feld, mittel=False):
+        werte = [r["f"][feld] for r in rs if isinstance(r.get("f"), dict) and feld in r["f"]]
+        if not werte:
+            return "-"
+        return f"{(sum(werte) / len(werte)) if mittel else st.median(werte):.1f}"
+    if any(isinstance(r.get("f"), dict) for rs in runden.values() for r in rs):
+        z += ["Fahrweise (saubere Runden; Anteile in % der Zeit auf der Strecke, Zähler je Runde, Zeiten in s je Runde):", "",
+              "| Nr | Auto | KI | Vollgas | Teilgas | Rollen | Bremse | Blockierer | Durchdreher | quer | vorn über Limit | hinten über Limit | TC | ABS | Begrenzer | Lenkwinkel max | g quer | g Bremse | Vmin |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for i, d in sorted(daten.items(), key=lambda kv: (kv[1]["pos"] or 99, kv[0])):
+            gut, _ = saubere(runden.get(i, []))
+            if not gut:
+                continue
+            z.append(f"| {i} | {d['a'].get('id')} | {'ja' if d['a'].get('ki') else 'nein'} | " + " | ".join(
+                [fw(gut, k) for k in ("vollgas", "teilgas", "rollen", "bremse")]
+                + [fw(gut, k, True) for k in ("block_n", "spin_n", "quer_n")]
+                + [fw(gut, k) for k in ("limit_v", "limit_h", "tc", "abs", "begrenzer", "lenk", "glat", "gbrems", "vmin")]) + " |")
+        z.append("")
+        orte = defaultdict(lambda: defaultdict(list))
+        for e in ereignisse:
+            if e["typ"] in ("blockiert", "durchdreher", "quer", "neben"):
+                orte[e["typ"]][int((e.get("von", e.get("sp", 0)) or 0) * 50)].append(e["i"])
+        if orte:
+            z += ["Wo es passiert (Strecke in 2-%-Abschnitten, die häufigsten Stellen):", ""]
+            for typ, bins in orte.items():
+                top = sorted(bins.items(), key=lambda kv: -len(kv[1]))[:6]
+                z.append(f"- {typ}: " + ", ".join(f"{b * 2}-{b * 2 + 2} % ({len(v)}x, {len(set(v))} Autos)" for b, v in top))
+            z.append("")
+
     # Mischungen je Auto, wie CSP sie meldet (einmal je verschiedener Liste)
     listen = defaultdict(list)
     for i, a in autos.items():
@@ -219,6 +249,9 @@ def session(pfad, mit_spieler, plan_index):
         z.append(f"CSP-Log anderer Scripts: {len(zeilen)} Zeilen ({', '.join(f'{k} {v}' for k, v in tags.items()) or 'keine markierten'}), "
                  f"{len(fehler)} Zeilen mit 'error'.")
         z += ["", "```"] + [x[:300] for x in zeilen if "[technik]" in x or "[reliability] physics" in x][:40] + [x[:300] for x in fehler[:15]] + ["```", ""]
+    tel = Path(str(pfad)[:-len(".jsonl")] + "_tel.csv.gz")
+    if tel.is_file():
+        z += [f"Rohtelemetrie: `{tel.name}` ({tel.stat().st_size / 1e6:.1f} MB gepackt), auswerten mit `tools/telemetrie.py`.", ""]
     return z
 
 

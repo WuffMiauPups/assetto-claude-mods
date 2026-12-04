@@ -8,6 +8,7 @@ Inhalt eines Ordners:
 | Datei | Inhalt |
 |---|---|
 | `*.jsonl` | eine Session, eine Zeile je Ereignis (Format im README der App) |
+| `*_tel.csv.gz` | Rohtelemetrie gewählter Autos (Lenkung, Pedale, Schlupf je Rad), lesbar mit `tools/telemetrie.py` |
 | `*_csplog.txt` | Zeilen anderer Scripts aus dem CSP-Log dieser Session (`[technik]`, `[reliability]`, Fehler) |
 | `csplog_aktuell.txt` | dieselbe Auswahl aus dem CSP-Log zum Zeitpunkt des Einsammelns |
 | `race_out.json` | Ergebnis der letzten Session, wie AC es schreibt |

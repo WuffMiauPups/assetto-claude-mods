@@ -6,7 +6,7 @@
 Was eingesammelt wird (nur Neues, was noch in keinem Ordner unter Testlogs/ liegt):
 - Flugschreiber-Dateien aus Dokumente\\Assetto Corsa\\logs\\flugschreiber (.jsonl und _csplog.txt)
 - Rohtelemetrie (_tel.csv, auch in Teildateien) je Session zusammengefügt und gepackt als _tel.csv.gz; über
-  20 MB gepackt bleibt sie lokal liegen (--telemetrie-immer nimmt sie trotzdem mit)
+  45 MB gepackt bleibt sie lokal liegen (--telemetrie-immer nimmt sie trotzdem mit)
 - die markierten Zeilen des aktuellen CSP-Logs ([technik], [reliability], [flugschreiber], Zeilen mit "error")
 - out\\race_out.json (Ergebnis der letzten Session, wie AC es schreibt), wenn es sich geändert hat
 - zustand.md: was im Spielordner installiert ist (Apps, RARE-Version, je Auto der Session: Gewicht, erweiterte
@@ -33,7 +33,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 ZIEL = REPO / "Testlogs"
 AC_STANDARD = r"E:\SteamLibrary\steamapps\common\assettocorsa"
-TEL_GRENZE_MB = 20
+TEL_GRENZE_MB = 45   # GitHub warnt ab 50 MB je Datei, bei 100 MB ist Schluss
 TAGS = ("[technik]", "[reliability]", "[flugschreiber]", "[failures]", "[dirty")
 sys.path.insert(0, str(REPO / "Car Mods" / "f1-mod-fixes" / "tools"))
 

@@ -92,6 +92,20 @@ der KI nach Nässe und Mischung" (Grundlage für die Wechselpunkte).
 | KI wechselt nie | eigene App mit Hysterese, gestaffelten Stopps und Rückwechsel; Schwellen aus den gemessenen `WETTER`- und `RUNDE`-Zeilen |
 | Autos ohne Regenreifen | Mischungen ergänzen (Vorlage in `regenphysik_csp.md`, Werte im Spiel abstimmen) |
 
+## Weitere Wünsche des Nutzers (2026-12-04), noch ohne Plan
+
+Aufgeschrieben, damit nichts verloren geht. Für keinen Punkt gibt es bisher Recherche mit Gegenprüfung oder einen
+Bauplan; die Reihenfolge ist offen. Spalte "Messbar" sagt, ob der Flugschreiber die Grundlage schon aufzeichnet.
+
+| Wunsch | Stand | Messbar mit dem Flugschreiber |
+|---|---|---|
+| Wann Intermediates, wann Slicks, wann Regenreifen | Teilprojekt oben, wartet auf die zwei Regenfahrten | ja: Mischung, Wasserstand, Rundenzeit |
+| Grip der einzelnen Reifen bei Nässe | nur Skizze in `research/regenphysik_csp.md`, Zahlen nicht belastbar | ja: Rundenzeit nach Wasserstand, Reifenkräfte, `dy` |
+| Regenwetter allgemein, Wind | nicht untersucht. Apps können Wetter und Streckengrip nicht setzen | Wetterwerte ja, Wirkung von Wind nur über Topspeed |
+| Grip-Aufbau, Gummi auf der Strecke (auch bei Regen) | nicht untersucht | Streckengrip `roadGrip` steht in jeder Wetterzeile |
+| Reifenabbau je Auto (manche Autos fressen Reifen) | nicht untersucht | ja: Verschleiß je Runde, Temperaturen, Rundenzeit über den Stint |
+| Bessere KI durch komplette Überarbeitung statt Linien | Zielbild am Anfang dieser Datei, nichts gebaut | ja: Fahrweise und Rohtelemetrie der KI |
+
 ## Status
 
 Bestands-Skript gebaut, gemessen wird mit dem Flugschreiber (`App Mods/flugschreiber`); beides mit nachgebauten Werten getestet, im Spiel nicht. Keine Steuerung gebaut.

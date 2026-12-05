@@ -4,13 +4,26 @@
   py -3.11 telemetrie.py <datei> --a 0 --b 3                        beste vollständige Runde von Auto 0 gegen Auto 3
   py -3.11 telemetrie.py <datei> --a 3:5 --b 3:9 --abschnitte 50    Auto 3, Runde 5 gegen Runde 9
   py -3.11 telemetrie.py <datei> --a 0 --b 3 --png vergleich.png    zusätzlich als Bild
+  py -3.11 telemetrie.py <datei> --aero 0                           Abtrieb und Luftwiderstand von Auto 0 nach Tempo
 
 Spalten der Datei: t, i (Auto), runde (beendete Runden), rz (laufende Rundenzeit s), sp (Position auf der Strecke
 0 bis 1), kmh, gas, bremse, lenk (Lenkradwinkel in Grad), gang, rpm, glat, glang (g), gier (rad/s), schwimm
 (Schwimmwinkel in Grad), tc, abs, drs, je Rad 0 bis 3 (vorn links, vorn rechts, hinten links, hinten rechts):
 sr (Schlupfverhältnis), nd (normierter Schlupf, über 1 = über dem Haftlimit), sa (Schräglaufwinkel), wr
 (Radgeschwindigkeit km/h); wenn "Erweitert" an war, zusätzlich fw (Federweg mm), last (Radlast N), fx, fy (Reifenkraft
-längs, quer in N), sprit, kers, turbo. Runde n in der Datei ist die Runde, die läuft, während n Runden beendet sind.
+längs, quer in N), sprit, kers, turbo. Mit "Reifen": tk (Kerntemperatur), ti, tm, ta (Oberfläche innen, mitte, außen,
+Grad C), p (Druck psi), tb (Bremse Grad C), dy (Wert des Reifenmodells quer, im SDK nicht beschrieben), wd (größte
+Wasserdicke unter einem Rad, mm). Mit "Aero": bf0, bf1 (Bodenfreiheit vorn, hinten in mm), alv, alh, ad (Beiwerte des
+Autos, roh), rho (Luftdichte), wcl0 bis wcl7 und wcd0 bis wcd7 (Auftriebs- und Widerstandsbeiwert je Flügel aus aero.ini,
+Fläche eingerechnet, wcl negativ = Abtrieb; leer, wenn das Auto weniger Flügel hat). Welcher Flügel welcher ist, steht
+in der .jsonl in der Zeile "aero". Runde n in der Datei ist die Runde, die läuft, während n Runden beendet sind.
+
+--aero rechnet auf zwei Wegen, die sich gegenseitig prüfen:
+  Flügel:   Kraft = 0,5 x rho x v² x Beiwert, über alle Flügel summiert (Formel ist Annahme aus der SDK-Beschreibung,
+            Wind bleibt unberücksichtigt)
+  Radlast:  Summe der vier Radlasten gegen den Staudruck 0,5 x rho x v², Gerade durch die ruhigen Messpunkte
+            (Quer- und Längsbeschleunigung unter 0,3 g). Achsabschnitt = Gewicht, Steigung = wirksamer Abtriebsbeiwert.
+            Kuppen, Senken und Überhöhung verfälschen einzelne Punkte, der Spritverbrauch das Gewicht.
 """
 import argparse
 import csv
@@ -18,6 +31,8 @@ import gzip
 import io
 from collections import defaultdict
 from pathlib import Path
+
+NAN = float("nan")
 
 
 def lade(pfad):
@@ -28,10 +43,54 @@ def lade(pfad):
     runden = defaultdict(list)
     for z in zeilen:
         try:
-            runden[(int(z["i"]), int(z["runde"]))].append({k: float(v) for k, v in z.items()})
+            runden[(int(z["i"]), int(z["runde"]))].append({k: float(v) if v != "" else NAN for k, v in z.items() if k})
         except (ValueError, TypeError):
             continue
     return runden
+
+
+def aero(runden, auto):
+    import numpy as np
+    rs = [r for (i, _), x in sorted(runden.items()) if i == auto for r in x]
+    if not rs:
+        raise SystemExit(f"Auto {auto}: keine Zeilen in der Datei")
+    if "rho" not in rs[0]:
+        raise SystemExit("Die Datei hat keinen Aero-Block (im Fenster der App abgeschaltet oder Version vor 0.4)")
+    sp = lambda k: np.array([r.get(k, NAN) for r in rs])
+    kmh, rho = sp("kmh"), sp("rho")
+    q = 0.5 * rho * (kmh / 3.6) ** 2
+    cl = np.array([[r.get(f"wcl{k}", NAN) for k in range(8)] for r in rs])
+    cd = np.array([[r.get(f"wcd{k}", NAN) for k in range(8)] for r in rs])
+    if not np.isfinite(cl).any() or not (rho > 0).any():
+        raise SystemExit(f"Auto {auto}: Aero-Spalten leer. CSP hat keine Physikwerte geliefert, siehe 'fehler'-Zeilen in der .jsonl")
+    nfl = int(np.isfinite(cl).any(axis=0).sum())
+    scl, scd = -np.nansum(cl, axis=1), np.nansum(cd, axis=1)
+    ruhig = (np.abs(sp("glat")) < 0.3) & (np.abs(sp("glang")) < 0.3) & (kmh > 60) & (rho > 0)
+    print(f"Auto {auto}: {len(rs)} Zeilen, {int(ruhig.sum())} ruhige (geradeaus, kaum Beschleunigung), {nfl} Flügel mit Werten")
+    fit = None
+    if "last0" in rs[0] and ruhig.sum() > 50 and np.ptp(q[ruhig]) > 500:
+        vorn, hinten = sp("last0") + sp("last1"), sp("last2") + sp("last3")
+        (bv, av), (bh, ah) = np.polyfit(q[ruhig], vorn[ruhig], 1), np.polyfit(q[ruhig], hinten[ruhig], 1)
+        fit = (av, ah, bv, bh)
+        print(f"Aus den Radlasten: Gewicht {(av + ah) / 9.81:.0f} kg (vorn {100 * av / (av + ah):.1f} %), wirksamer "
+              f"Abtriebsbeiwert {bv + bh:.3f} m², davon vorn {100 * bv / (bv + bh):.1f} %")
+        print(f"Aus den Flügeln:   mittlerer Abtriebsbeiwert {np.mean(scl[ruhig]):.3f} m², Widerstandsbeiwert {np.mean(scd[ruhig]):.3f} m², "
+              f"Verhältnis {np.mean(scl[ruhig]) / max(np.mean(scd[ruhig]), 1e-9):.2f}")
+    else:
+        print("Kein Abgleich über Radlasten: Block 'Erweitert' fehlt oder zu wenige ruhige Messpunkte bei verschiedenem Tempo")
+    print()
+    print("  km/h  Punkte  Abtrieb kg  Abtrieb kg  Widerstand  Boden mm      Abtrieb je Flügel in kg")
+    print("                 (Flügel)   (Radlast)        N     vorn hinten   " + " ".join(f"{k:6d}" for k in range(nfl)))
+    for lo in range(50, 400, 25):
+        m = (kmh >= lo) & (kmh < lo + 25) & (rho > 0)
+        if m.sum() < 5:
+            continue
+        ab = np.mean(q[m] * scl[m]) / 9.81
+        mr = m & ruhig
+        last = f"{(np.mean(sp('last0')[mr] + sp('last1')[mr] + sp('last2')[mr] + sp('last3')[mr]) - fit[0] - fit[1]) / 9.81:10.0f}" if fit and mr.sum() >= 5 else "         –"
+        je = " ".join(f"{np.nanmean(-q[m] * cl[m, k]) / 9.81:6.0f}" for k in range(nfl))
+        print(f"{lo:3d}-{lo + 25:3d} {int(m.sum()):6d} {ab:10.0f}  {last}  {np.mean(q[m] * scd[m]):10.0f}  "
+              f"{np.nanmean(sp('bf0')[m]):6.1f} {np.nanmean(sp('bf1')[m]):6.1f}   {je}")
 
 
 def vollstaendig(rs):
@@ -73,8 +132,12 @@ def main():
     ap.add_argument("--b", help="Auto oder Auto:Runde zum Vergleich")
     ap.add_argument("--abschnitte", type=int, default=40)
     ap.add_argument("--png")
+    ap.add_argument("--aero", type=int, metavar="AUTO", help="Abtrieb und Luftwiderstand dieses Autos nach Tempo")
     a = ap.parse_args()
     runden = lade(a.datei)
+    if a.aero is not None:
+        aero(runden, a.aero)
+        return
     if not a.a:
         print("Auto Runde  Zeilen  Dauer s  vollständig  Vmax  Vollgas %")
         for (i, n), rs in sorted(runden.items()):

@@ -8,9 +8,10 @@
 --
 -- Ereignisse (Feld "e"): start, auto, runde, ereignis, wetter, spur, marke, ende. Feld "t" = Sekunden seit App-Start.
 -- Fahrweise aller Autos steckt je Runde im Feld "f" (Gasanteile, Blockierer, Durchdreher, Rutschen, TC, ABS ...).
--- Rohtelemetrie (Lenkung, Pedale, Schlupf je Rad ...) gewaehlter Autos: <gleicher Name>_tel.csv, Spalten siehe TEL_HEADER.
+-- Rohtelemetrie (Lenkung, Pedale, Schlupf, Radlasten, Reifentemperaturen, Fluegelbeiwerte ...) gewaehlter Autos:
+-- <gleicher Name>_tel.csv, Spalten siehe TEL_HEADER und die drei Zusatzbloecke.
 
-local APP_VERSION = '0.3'
+local APP_VERSION = '0.4'
 local SESSION = { [0] = 'Undefined', 'Practice', 'Qualify', 'Race', 'Hotlap', 'TimeAttack', 'Drift', 'Drag' }
 local FLUSH_PERIOD = 10       -- Sekunden zwischen zwei Schreibvorgaengen
 local RAIN_PERIOD = 15        -- Sekunden zwischen Wetterzeilen bei Naesse
@@ -34,7 +35,26 @@ local TEL_HEADER = 't,i,runde,rz,sp,kmh,gas,bremse,lenk,gang,rpm,glat,glang,gier
 -- Erweiterte Kanaele (abschaltbar): Federweg in mm, Radlast in N, Reifenkraft laengs und quer in N, Sprit, KERS, Ladedruck
 local TEL_HEADER_EXT = ',fw0,fw1,fw2,fw3,last0,last1,last2,last3,fx0,fx1,fx2,fx3,fy0,fy1,fy2,fy3,sprit,kers,turbo'
 
-local cfg = ac.storage({ spur = false, spurSek = 2, csplog = true, telModus = 2, telHz = 10, telErweitert = true })
+-- Reifen (abschaltbar): je Rad Kerntemperatur, Oberflaeche innen/mitte/aussen in Grad C, Druck in psi, Bremstemperatur,
+-- dy (Wert des Reifenmodells quer, Bedeutung im SDK nicht beschrieben), dazu wd = groesste Wasserdicke unter einem Rad in mm
+local TEL_WINGS = 8           -- so viele Fluegel aus aero.ini bekommen eigene Spalten
+local function cols(names, n)
+  local t = {}
+  for _, name in ipairs(names) do for k = 0, n - 1 do t[#t + 1] = name .. k end end
+  return ',' .. table.concat(t, ',')
+end
+local TEL_HEADER_TEMP = cols({ 'tk', 'ti', 'tm', 'ta', 'p', 'tb', 'dy' }, 4) .. ',wd'
+-- Aero (abschaltbar): Bodenfreiheit vorn/hinten in mm, Beiwerte des Autos (aeroLiftFront, aeroLiftRear, aeroDrag, roh),
+-- Luftdichte (mit Windschatten), je Fluegel Auftriebsbeiwert wcl (negativ = Abtrieb) und Widerstandsbeiwert wcd, Flaeche
+-- schon eingerechnet. Kraft = 0,5 x rho x v^2 x Beiwert; das rechnet tools/telemetrie.py --aero.
+local TEL_HEADER_AERO = ',bf0,bf1,alv,alh,ad,rho' .. cols({ 'wcl', 'wcd' }, TEL_WINGS)
+local TEL_EMPTY_AERO = string.rep(',', 6 + 2 * TEL_WINGS)
+
+local cfg = ac.storage({ spur = false, spurSek = 2, csplog = true, telModus = 2, telHz = 30, telHzAndere = 10,
+  telErweitert = true, telTemp = true, telAero = true, ver = 0 })
+if (cfg.ver or 0) < 4 then   -- Vorgabe seit 0.4: 30 Werte je Sekunde, auch wenn eine aeltere Version 10 gespeichert hat
+  cfg.telHz, cfg.ver = 30, 4
+end
 local dir = ac.getFolder(ac.FolderID.Logs) .. '/flugschreiber'
 local cspLogPath = ac.getFolder(ac.FolderID.Logs) .. '/custom_shaders_patch.log'
 
@@ -46,8 +66,10 @@ local lastRain = { -1, -1, -1 }
 local lastSession, restartPending, started = -1, false, false
 local cars = {}
 local note = ''
-local telBuf, telMode, telPart, lastTel, lastTelFlush, telRows = {}, nil, 0, 0, 0, 0
-local telExt, telHeader = true, ''
+local telBuf, telMode, telPart, lastTelFlush, telRows = {}, nil, 0, 0, 0
+local telNext, telNextB = 0, 0
+local telExt, telTemp, telAero, telHeader = true, true, true, ''
+local wingCount = {}
 local EMPTY = {}
 
 -- ---------------------------------------------------------------- JSON, bewusst klein gehalten
@@ -119,9 +141,7 @@ local errorsSeen, errorCount = {}, 0
 
 -- Ein Fehler in einem Teil (z. B. ein Feld, das es in dieser CSP-Version nicht gibt) darf die Aufzeichnung nicht
 -- beenden. Jeder verschiedene Fehler wird einmal ins CSP-Log und in die Datei geschrieben.
-local function guard(name, fn, ...)
-  local ok, err = pcall(fn, ...)
-  if ok then return true end
+local function noteError(name, err)
   local key = name .. ': ' .. tostring(err)
   if not errorsSeen[key] and errorCount < 30 then
     errorsSeen[key], errorCount = true, errorCount + 1
@@ -129,6 +149,12 @@ local function guard(name, fn, ...)
     lines[#lines + 1] = '{"e":"fehler","teil":' .. str(name) .. ',"text":' .. str(tostring(err)) .. '}'
     dirty = true
   end
+end
+
+local function guard(name, fn, ...)
+  local ok, err = pcall(fn, ...)
+  if ok then return true end
+  noteError(name, err)
   return false
 end
 
@@ -244,8 +270,10 @@ local function startSession(sim)
   lines, cars = {}, {}
   errorsSeen, errorCount = {}, 0   -- jede Datei nennt ihre Fehler selbst
   telBuf, telMode, telPart, telRows, lastTelFlush = {}, nil, 0, 0, clock
-  telExt = cfg.telErweitert ~= false     -- gilt fuer die ganze Session, damit die Spalten einer Datei gleich bleiben
-  telHeader = TEL_HEADER .. (telExt and TEL_HEADER_EXT or '')
+  telNext, telNextB, wingCount = clock, clock, {}
+  -- gilt fuer die ganze Session, damit die Spalten einer Datei gleich bleiben
+  telExt, telTemp, telAero = cfg.telErweitert ~= false, cfg.telTemp ~= false, cfg.telAero ~= false
+  telHeader = TEL_HEADER .. (telExt and TEL_HEADER_EXT or '') .. (telTemp and TEL_HEADER_TEMP or '') .. (telAero and TEL_HEADER_AERO or '')
   local idx, typ = sim.currentSessionIndex or 0, SESSION[sim.raceSessionType] or tostring(sim.raceSessionType)
   local track = tostring(ac.getTrackFullID and ac.getTrackFullID('-') or ac.getTrackID()):gsub('[^%w_%-]', '_')
   local stamp = safe(os.date, '%Y%m%d-%H%M%S') or tostring(math.floor(sim.systemTime or 0))
@@ -259,7 +287,8 @@ local function startSession(sim)
     runden = ses and ses.laps or -1, minuten = ses and r(ses.durationMinutes, 1) or -1,
     physik = allowed(), io = tostring(safe(io.available)), autos = sim.carsCount, online = sim.isOnlineRace,
     wetter = weather(sim), spur = cfg.spur and cfg.spurSek or 0,
-    telemetrie = TEL_MODES[cfg.telModus or 0] or '?', hz = cfg.telHz, erweitert = telExt,
+    telemetrie = TEL_MODES[cfg.telModus or 0] or '?', hz = cfg.telHz, hz_andere = cfg.telHzAndere, erweitert = telExt,
+    reifen = telTemp, aero = telAero,
   })
   for i = 0, sim.carsCount - 1 do
     local car = ac.getCar(i)
@@ -435,6 +464,62 @@ function driveSummary(d)
   }
 end
 
+-- Reifenblock der Rohtelemetrie.
+local function telTempPart(w)
+  local function q(key) return w[0][key] or 0, w[1][key] or 0, w[2][key] or 0, w[3][key] or 0 end
+  local a1, a2, a3, a4 = q('tyreCoreTemperature')
+  local b1, b2, b3, b4 = q('tyreInsideTemperature')
+  local c1, c2, c3, c4 = q('tyreMiddleTemperature')
+  local d1, d2, d3, d4 = q('tyreOutsideTemperature')
+  local e1, e2, e3, e4 = q('tyrePressure')
+  local f1, f2, f3, f4 = q('brakeTemperature')
+  local g1, g2, g3, g4 = q('dy')
+  local h1, h2, h3, h4 = q('waterThickness')
+  return string.format(',%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,'
+    .. '%.2f,%.2f,%.2f,%.2f,%.0f,%.0f,%.0f,%.0f,%.3f,%.3f,%.3f,%.3f,%.2f',
+    a1, a2, a3, a4, b1, b2, b3, b4, c1, c2, c3, c4, d1, d2, d3, d4, e1, e2, e3, e4, f1, f2, f3, f4, g1, g2, g3, g4,
+    math.max(h1, h2, h3, h4) * 1000)
+end
+
+-- Fluegel eines Autos einmal je Session beschreiben: Anzahl laut Physik, Namen und Lage aus aero.ini.
+local function describeWings(i, ph)
+  local n = 0
+  pcall(function() n = #ph.wings end)
+  wingCount[i] = n
+  local list = {}
+  pcall(function()
+    local ini = ac.INIConfig.carData(i, 'aero.ini')
+    for k = 0, n - 1 do
+      local sec = 'WING_' .. k
+      list[#list + 1] = { k = k, name = tostring(ini:get(sec, 'NAME', '')), sehne = r(ini:get(sec, 'CHORD', 0)),
+        spanne = r(ini:get(sec, 'SPAN', 0)), z = r(ini:get(sec, 'POSITION', 0, 3)) }
+    end
+  end)
+  emit('aero', { i = i, fluegel = n, spalten = math.min(n, TEL_WINGS), liste = #list > 0 and list or EMPTY })
+  return n
+end
+
+-- Aeroblock der Rohtelemetrie. Laeuft unter pcall: faellt er aus, bleiben die Spalten leer und der Rest der Zeile steht.
+local function telAeroPart(i, car)
+  local ph = ac.getCarPhysics(i)
+  local rh = car.rideHeight
+  local n = wingCount[i]
+  if n == nil and ph then n = describeWings(i, ph) end
+  local out = { string.format(',%.1f,%.1f,%.4f,%.4f,%.4f,%.4f', (rh[0] or 0) * 1000, (rh[1] or 0) * 1000,
+    car.aeroLiftFront or 0, car.aeroLiftRear or 0, car.aeroDrag or 0, ph and ph.airDensity or 0) }
+  local cd = {}
+  for k = 0, TEL_WINGS - 1 do
+    if ph and n and k < n then
+      local wing = ph.wings[k]
+      out[#out + 1] = string.format('%.4f', wing.cl)
+      cd[#cd + 1] = string.format('%.4f', wing.cd)
+    else
+      out[#out + 1], cd[#cd + 1] = '', ''
+    end
+  end
+  return out[1] .. ',' .. table.concat(out, ',', 2) .. ',' .. table.concat(cd, ',')
+end
+
 -- Rohtelemetrie: eine Zeile je gewaehltem Auto und Abtastschritt.
 local function telRow(i, car)
   local lv, acc, w = car.localVelocity, car.acceleration, car.wheels
@@ -448,6 +533,15 @@ local function telRow(i, car)
       (w[3].suspensionTravel or 0) * 1000, w[0].load or 0, w[1].load or 0, w[2].load or 0, w[3].load or 0,
       w[0].fx or 0, w[1].fx or 0, w[2].fx or 0, w[3].fx or 0, w[0].fy or 0, w[1].fy or 0, w[2].fy or 0, w[3].fy or 0,
       car.fuel or 0, car.kersCharge or 0, car.turboBoost or 0)
+  end
+  if telTemp then ext = ext .. telTempPart(w) end
+  if telAero then
+    local ok, part = pcall(telAeroPart, i, car)
+    if not ok then
+      noteError('telemetrie aero', part)
+      part = TEL_EMPTY_AERO
+    end
+    ext = ext .. part
   end
   return string.format('%.2f,%d,%d,%.2f,%.5f,%.1f,%.2f,%.2f,%.1f,%d,%d,%.2f,%.2f,%.3f,%.1f,%d,%d,%d,'
     .. '%.3f,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f,%.2f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f',
@@ -489,11 +583,18 @@ end
 
 local function telSample(sim)
   local mode = cfg.telModus or 0
-  if mode == 0 or clock - lastTel < 1 / math.max(cfg.telHz or 10, 1) then return end
-  lastTel = clock
+  if mode == 0 then return end
+  -- Zwei Takte: Spieler und Kamera-Auto mit telHz, die uebrigen Autos (nur Stufe 3) mit telHzAndere.
+  -- Der naechste Zeitpunkt wird fortgeschrieben statt neu gesetzt, damit der Takt im Mittel stimmt.
+  local hz = math.max(cfg.telHz or 30, 1)
+  local dueA, dueB = clock >= telNext, mode == 3 and clock >= telNextB
+  if not dueA and not dueB then return end
+  if dueA then telNext = math.max(telNext + 1 / hz, clock) end
+  if dueB then telNextB = math.max(telNextB + 1 / math.max(math.min(cfg.telHzAndere or 10, hz), 1), clock) end
   local focus = sim.focusedCar or -1
   for i = 0, sim.carsCount - 1 do
-    if mode == 3 or i == 0 or (mode == 2 and i == focus) then
+    local main = i == 0 or (mode >= 2 and i == focus)
+    if (main and dueA) or (mode == 3 and not main and dueB) then
       local car = ac.getCar(i)
       if car and not car.isInPit then
         telBuf[#telBuf + 1] = telRow(i, car)
@@ -606,14 +707,17 @@ function script.windowMain(dt)
   ui.sameLine()
   if ui.button('Ordner zeigen') and fileBase then pcall(os.showInExplorer, fileBase .. '.jsonl') end
   ui.separator()
-  ui.text('Rohtelemetrie (Lenkung, Pedale, Schlupf je Rad): ' .. (TEL_MODES[cfg.telModus or 0] or '?')
-    .. string.format(', %d Zeilen', telRows))
+  ui.text('Rohtelemetrie: ' .. (TEL_MODES[cfg.telModus or 0] or '?') .. string.format(', %d Zeilen', telRows))
   cfg.telModus = ui.slider('##telmodus', cfg.telModus or 0, 0, 3, 'Stufe %.0f', true)
   if (cfg.telModus or 0) > 0 then
-    cfg.telHz = ui.slider('##telhz', cfg.telHz or 10, 2, 30, '%.0f Werte je Sekunde', true)
-    if ui.checkbox('Erweitert: Federweg, Radlast, Reifenkraefte, Sprit, KERS (ab naechster Session)', cfg.telErweitert) then
-      cfg.telErweitert = not cfg.telErweitert
+    cfg.telHz = ui.slider('##telhz', cfg.telHz or 30, 2, 30, 'Spieler und Kamera-Auto: %.0f Werte je Sekunde', true)
+    if cfg.telModus == 3 then
+      cfg.telHzAndere = ui.slider('##telhzb', cfg.telHzAndere or 10, 1, 30, 'uebrige Autos: %.0f Werte je Sekunde', true)
     end
+    ui.text('Zusatzbloecke, gelten ab der naechsten Session:')
+    if ui.checkbox('Federweg, Radlast, Reifenkraefte, Sprit, KERS', cfg.telErweitert) then cfg.telErweitert = not cfg.telErweitert end
+    if ui.checkbox('Reifen: Temperaturen, Druck, Bremsen, Wasser', cfg.telTemp) then cfg.telTemp = not cfg.telTemp end
+    if ui.checkbox('Aero: Fluegelbeiwerte, Luftdichte, Bodenfreiheit', cfg.telAero) then cfg.telAero = not cfg.telAero end
   end
   if ui.checkbox('Spur aufzeichnen (Position und Tempo aller Autos)', cfg.spur) then cfg.spur = not cfg.spur end
   if cfg.spur then

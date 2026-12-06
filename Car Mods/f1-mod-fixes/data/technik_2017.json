@@ -1,0 +1,118 @@
+{
+ "_hinweis": "Nur der Vollständigkeit halber: 2017 ist in den Q3-Daten kein Gewinn messbar (Mercedes gegen Ferrari 0,02 %, gegen Red Bull 0,04 %, entspricht 0 bis 5 PS, PLAN_technik.md Phase 3). Alle Boni 0, der Installer baut nichts ein. Motorzuordnung 2017 aus dem Wissen über die Saison (nicht aus research/motoren_*.json, das 2019 und 2020 abdeckt). McLaren fuhr 2017 Honda; mclaren_fantasy ist das Wunschauto des Nutzers.",
+ "satz": "2017",
+ "quelle": "rss_formula_hybrid_2017",
+ "_wirkung": "Quali-Modus: konstante Zusatzleistung (PS) nur in Quali-Sessions, als Zusatzmoment über ac.setExtraTorque. Kundenteams wie das Werk (Schätzung). Alle Werte Schätzungen.",
+ "autos": {
+  "rss_formula_hybrid_2017_mercedes": {
+   "team": "Mercedes W08",
+   "motor": "Mercedes",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    }
+   }
+  },
+  "rss_formula_hybrid_2017_ferrari": {
+   "team": "Ferrari SF70H",
+   "motor": "Ferrari",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    }
+   }
+  },
+  "rss_formula_hybrid_2017_redbull": {
+   "team": "Red Bull RB13",
+   "motor": "Renault",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "Nutzerentscheid 2026-12-04: kein Bonus für Renault/Honda; sonst kein messbarer Q3-Gewinn (Schätzung)"
+    }
+   }
+  },
+  "rss_formula_hybrid_2017_williams": {
+   "team": "Williams FW40",
+   "motor": "Mercedes",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    }
+   }
+  },
+  "rss_formula_hybrid_2017_forceindia": {
+   "team": "Force India VJM10",
+   "motor": "Mercedes",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    }
+   }
+  },
+  "rss_formula_hybrid_2017_tororosso": {
+   "team": "Toro Rosso STR12",
+   "motor": "Renault",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "Nutzerentscheid 2026-12-04: kein Bonus für Renault/Honda; sonst kein messbarer Q3-Gewinn (Schätzung)"
+    }
+   }
+  },
+  "rss_formula_hybrid_2017_renault": {
+   "team": "Renault R.S.17",
+   "motor": "Renault",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "Nutzerentscheid 2026-12-04: kein Bonus für Renault/Honda; sonst kein messbarer Q3-Gewinn (Schätzung)"
+    }
+   }
+  },
+  "rss_formula_hybrid_2017_haas": {
+   "team": "Haas VF-17",
+   "motor": "Ferrari",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    }
+   }
+  },
+  "rss_formula_hybrid_2017_mclaren": {
+   "team": "McLaren MCL32",
+   "motor": "Honda",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "Nutzerentscheid 2026-12-04: kein Bonus für Renault/Honda; sonst kein messbarer Q3-Gewinn (Schätzung)"
+    }
+   }
+  },
+  "rss_formula_hybrid_2017_sauber": {
+   "team": "Sauber C36",
+   "motor": "Ferrari",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    }
+   }
+  },
+  "rss_formula_hybrid_2017_mclaren_fantasy": {
+   "team": "McLaren MCL32 Fantasy",
+   "motor": "Wunschauto",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    }
+   }
+  }
+ }
+}

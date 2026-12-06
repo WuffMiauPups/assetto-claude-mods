@@ -104,6 +104,12 @@ mechanical-failures/
 
 Offen: App im Spiel testen (Log `[reliability]`, App-Fenster), Dirty-Air-Stärke und Abtriebsanteil abstimmen, Ausfälle mit Rate x20 einzeln prüfen. Restriktor-Skala (Prozent) und Aufhängungsschaden (70 km/h) sind Schätzwerte.
 
+04.12.2026: `script/failures.lua` enthielt eingecheckte Merge-Konfliktmarker (Zeilen 1, 8, 183, dazwischen der alte `script.lua`-Einstieg) und war so nicht ladbar; bereinigt, Syntax mit `luaparser` geprüft.
+
+Offen seit 04.12.2026, vor dem ersten App-Test klären:
+- Laut CSP-Wiki ("Tracks – General extended physics options") bekommen Lua-Apps die `physics.*`-API nur, wenn die Strecke in `surfaces.ini` unter `[_SCRIPTING_PHYSICS]` `ALLOW_APPS=1` setzt. Das lokale lua-sdk nennt den Schlüssel nicht, und warum RARE ohne ihn läuft, ist ungeklärt. Test: `physics.allowed()` im App-Fenster ausgeben. Nachtrag vom selben Tag (Recherche in `AI Mods/04-lua-behaviour/research/`): Das CSP-Änderungsprotokoll 0.2.8 nennt die Physik-API in Offline-Sessions mit KI ausdrücklich erreichbar ("Physics API is accessible in offline sessions with AIs as well (excluding special sessions and new modes)", inoffizielle Abschrift der Protokolle), und RARE legt laut Quelltext bei `physics.allowed() == false` eine Streckenkopie `<layout>_rare` mit `ALLOW_APPS=1` an und startet AC neu. Der Zugriff ist damit wahrscheinlich, der Log-Test bleibt der Beweis.
+- Dass das Auto-Script auch für KI-Autos läuft, ist nicht belegt (der BMW-Test deckte nur den Spieler ab). Test: Script mit Zusatzmoment, Topspeed eines KI-Autos mit und ohne vergleichen.
+
 ## Abgleich der App gegen das lua-sdk (2026-10-18)
 
 Alle Aufrufe in `app/reliability/reliability.lua` existieren in `ac_apps/lib.lua` mit passender Signatur. Datentabellen vollständig: 38 Saisonprofile, 431 Team-Faktoren, Fahrertabelle 39 Saisons. Offene Punkte, keine Blocker:

@@ -1,0 +1,32 @@
+{
+ "_quelle": "Feste Stufe, keine Daten (Nutzerentscheidung 2026-12-04, Schätzung): Ferrari-Werksteam ab Runde 19 (USA, Austin) 20 PS weniger. Stufe 1 = Stand der Autos. Nur drei Rennen (R19 bis R21), deshalb nicht aus Quali-Daten. Faktor auf power.lut = 1 - 20 / (PS - ers_ps), weil nur der Verbrenneranteil skaliert wird (wie team_staerke.py).",
+ "_hinweis": "Die Quali-Daten von R19 bis R21 (F1DB) zeigen bei Ferrari keinen Einbruch (in Q2 sogar vor Mercedes); der Einbruch betraf vor allem die Rennpace in Austin. Die Stufe ist also eine Annahme für Rennen, keine Quali-Beobachtung.",
+ "_offen": "Ferrari-Kundenteams (Haas, Alfa Romeo) sind NICHT enthalten (Standard). Offene Frage: Sollen sie dieselben 20 PS verlieren? Die Kundenteams hatten dieselbe Motorspezifikation; dann zwei Einträge in FEST_2019['teams'] ergänzen (haas, alfaromeo).",
+ "satz": "2019",
+ "jahr": 2019,
+ "stichtag_runde": 19,
+ "hebel": "leistung",
+ "stufen": {
+  "1": {
+   "rss_formula_hybrid_2019_ferrari": {
+    "leistung": 1.0
+   }
+  },
+  "2": {
+   "rss_formula_hybrid_2019_ferrari": {
+    "leistung": 0.9767
+   }
+  }
+ },
+ "teams": {
+  "ferrari": {
+   "ordner": "rss_formula_hybrid_2019_ferrari",
+   "f1db": "ferrari",
+   "ps_plan": 1020,
+   "aenderung_ps_stufe2": -20,
+   "faktor_stufe1": 1.0,
+   "faktor_stufe2": 0.9767,
+   "gesamtleistung_stufe2": 0.9804
+  }
+ }
+}

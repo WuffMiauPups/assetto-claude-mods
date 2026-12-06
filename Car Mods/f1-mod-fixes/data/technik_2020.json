@@ -1,0 +1,148 @@
+{
+ "_hinweis": "2020: Stufe 1 (Runden 1 bis 7) Mercedes-Motoren 15 PS (Q3-Gewinn 0,70/0,27 %), Stufe 2 (ab Monza, Verbot der Quali-Modi) alle 0; der Installer entfernt das Script dann wieder (--stufe 2). Motorzuordnung aus research/motoren_2019_2020.json.",
+ "satz": "2020",
+ "quelle": "rss_formula_hybrid_2020",
+ "_wirkung": "Quali-Modus: konstante Zusatzleistung (PS) nur in Quali-Sessions, als Zusatzmoment über ac.setExtraTorque. Kundenteams wie das Werk (Schätzung). Alle Werte Schätzungen.",
+ "autos": {
+  "rss_formula_hybrid_2020_mercedes": {
+   "team": "Mercedes W11",
+   "motor": "Mercedes",
+   "stufen": {
+    "1": {
+     "quali_ps": 15,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    },
+    "2": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    }
+   }
+  },
+  "rss_formula_hybrid_2020_redbull": {
+   "team": "Red Bull RB16",
+   "motor": "Honda",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "Nutzerentscheid 2026-12-04: kein Bonus für Renault/Honda; sonst kein messbarer Q3-Gewinn (Schätzung)"
+    },
+    "2": {
+     "quali_ps": 0,
+     "_quelle": "Nutzerentscheid 2026-12-04: kein Bonus für Renault/Honda; sonst kein messbarer Q3-Gewinn (Schätzung)"
+    }
+   }
+  },
+  "rss_formula_hybrid_2020_racingpoint": {
+   "team": "Racing Point RP20",
+   "motor": "Mercedes",
+   "stufen": {
+    "1": {
+     "quali_ps": 15,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    },
+    "2": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    }
+   }
+  },
+  "rss_formula_hybrid_2020_mclaren": {
+   "team": "McLaren MCL35",
+   "motor": "Renault",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "Nutzerentscheid 2026-12-04: kein Bonus für Renault/Honda; sonst kein messbarer Q3-Gewinn (Schätzung)"
+    },
+    "2": {
+     "quali_ps": 0,
+     "_quelle": "Nutzerentscheid 2026-12-04: kein Bonus für Renault/Honda; sonst kein messbarer Q3-Gewinn (Schätzung)"
+    }
+   }
+  },
+  "rss_formula_hybrid_2020_ferrari": {
+   "team": "Ferrari SF1000",
+   "motor": "Ferrari",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    },
+    "2": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    }
+   }
+  },
+  "rss_formula_hybrid_2020_alphatauri": {
+   "team": "AlphaTauri AT01",
+   "motor": "Honda",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "Nutzerentscheid 2026-12-04: kein Bonus für Renault/Honda; sonst kein messbarer Q3-Gewinn (Schätzung)"
+    },
+    "2": {
+     "quali_ps": 0,
+     "_quelle": "Nutzerentscheid 2026-12-04: kein Bonus für Renault/Honda; sonst kein messbarer Q3-Gewinn (Schätzung)"
+    }
+   }
+  },
+  "rss_formula_hybrid_2020_renault": {
+   "team": "Renault R.S.20",
+   "motor": "Renault",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "Nutzerentscheid 2026-12-04: kein Bonus für Renault/Honda; sonst kein messbarer Q3-Gewinn (Schätzung)"
+    },
+    "2": {
+     "quali_ps": 0,
+     "_quelle": "Nutzerentscheid 2026-12-04: kein Bonus für Renault/Honda; sonst kein messbarer Q3-Gewinn (Schätzung)"
+    }
+   }
+  },
+  "rss_formula_hybrid_2020_williams": {
+   "team": "Williams FW43",
+   "motor": "Mercedes",
+   "stufen": {
+    "1": {
+     "quali_ps": 15,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    },
+    "2": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    }
+   }
+  },
+  "rss_formula_hybrid_2020_alfaromeo": {
+   "team": "Alfa Romeo C39",
+   "motor": "Ferrari",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    },
+    "2": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    }
+   }
+  },
+  "rss_formula_hybrid_2020_haas": {
+   "team": "Haas VF-20",
+   "motor": "Ferrari",
+   "stufen": {
+    "1": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    },
+    "2": {
+     "quali_ps": 0,
+     "_quelle": "tools/quali_q3_gewinn.py (F1DB), Schätzung; Herleitung in PLAN_technik.md Phase 3"
+    }
+   }
+  }
+ }
+}

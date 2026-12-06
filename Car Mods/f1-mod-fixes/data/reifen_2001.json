@@ -1,0 +1,770 @@
+{
+ "_quelle": "F1DB (CC BY 4.0), tools/reifenkrieg.py. Alle Werte in Prozent der Quali-Rundenzeit.",
+ "_lesen": "effekt_pct je Hersteller = minus mittlerer Rest seiner Teams gegen ihren Saison-Median (positiv = schneller als sonst). differenz_pct = Effekt bridgestone minus Effekt michelin. grip_pct_schaetzung = differenz / 0.3: SCHAETZUNG, keine Messung (Kurvengeschwindigkeit ~ Wurzel aus Grip, etwa 60 % der Runde gripbegrenzt).",
+ "_regel_belastbar": "nicht nass; je Hersteller mindestens 2 Teams; |Differenz| mindestens 0.2 %; |z| mindestens 2.0 (Standardfehler aus gepoolter Streuung innerhalb Hersteller); Permutationstest p höchstens 0.1; Differenz ohne das beste Team je Hersteller gleiches Vorzeichen und mindestens 50% der vollen Differenz.",
+ "jahr": 2001,
+ "referenz_hersteller": "bridgestone",
+ "gegner": "michelin",
+ "top_team_je_hersteller": {
+  "bridgestone": "ferrari",
+  "michelin": "williams"
+ },
+ "gepoolte_streuung_innerhalb_pct": 0.469,
+ "team_saison_median_abstand_pct": {
+  "ferrari": 0.0,
+  "williams": 0.404,
+  "mclaren": 0.681,
+  "jordan": 1.124,
+  "sauber": 1.808,
+  "bar": 1.874,
+  "jaguar": 2.287,
+  "prost": 2.859,
+  "benetton": 3.245,
+  "arrows": 3.56,
+  "minardi": 4.381
+ },
+ "kennzahlen": {
+  "rennen": 17,
+  "trocken": 16,
+  "nass": 1,
+  "sigma_w": 0.469,
+  "sd_diff": 0.641,
+  "se_mittel": 0.284,
+  "mittel_z2": 4.786,
+  "anteil_p10": 0.562,
+  "tau": 0.575,
+  "belastbar": 7,
+  "top": {
+   "bridgestone": "ferrari",
+   "michelin": "williams"
+  },
+  "gegner": "michelin",
+  "r_voll_ohne_top": 0.98,
+  "sd_ohne_top": 0.725,
+  "r_diff_ferrari": 0.284,
+  "r_voll_nur_top": 0.468,
+  "autokorr_lag1": -0.14,
+  "r_runde": -0.463,
+  "steigung_pro_runde": -0.059,
+  "tau_trendfrei": 0.515,
+  "mittel_z2_trendfrei": 3.761
+ },
+ "rennen": [
+  {
+   "runde": 1,
+   "grand_prix": "australia",
+   "strecke": "melbourne",
+   "streckenvariante": "melbourne-1",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": 0.042,
+    "michelin": -0.313
+   },
+   "differenz_pct": 0.355,
+   "grip_pct_schaetzung": 1.18,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": 0.305,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": 1.25,
+    "p_permutation": 0.03
+   },
+   "nass_verdacht": [],
+   "belastbar": false
+  },
+  {
+   "runde": 2,
+   "grand_prix": "malaysia",
+   "strecke": "sepang",
+   "streckenvariante": "sepang-1",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": 0.118,
+    "michelin": 0.166
+   },
+   "differenz_pct": -0.047,
+   "grip_pct_schaetzung": -0.16,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": -0.041,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": -0.17,
+    "p_permutation": 0.784
+   },
+   "nass_verdacht": [],
+   "belastbar": false
+  },
+  {
+   "runde": 3,
+   "grand_prix": "brazil",
+   "strecke": "interlagos",
+   "streckenvariante": "interlagos-2",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": 0.296,
+    "michelin": 0.418
+   },
+   "differenz_pct": -0.122,
+   "grip_pct_schaetzung": -0.41,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": -0.172,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": -0.43,
+    "p_permutation": 0.647
+   },
+   "nass_verdacht": [],
+   "belastbar": false
+  },
+  {
+   "runde": 4,
+   "grand_prix": "san-marino",
+   "strecke": "imola",
+   "streckenvariante": "imola-2",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": 0.156,
+    "michelin": -0.41
+   },
+   "differenz_pct": 0.566,
+   "grip_pct_schaetzung": 1.89,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": 0.84,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": 2.0,
+    "p_permutation": 0.115
+   },
+   "nass_verdacht": [],
+   "belastbar": false
+  },
+  {
+   "runde": 5,
+   "grand_prix": "spain",
+   "strecke": "catalunya",
+   "streckenvariante": "catalunya-2",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": 0.352,
+    "michelin": -0.184
+   },
+   "differenz_pct": 0.537,
+   "grip_pct_schaetzung": 1.79,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": 0.494,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": 1.89,
+    "p_permutation": 0.069
+   },
+   "nass_verdacht": [],
+   "belastbar": false
+  },
+  {
+   "runde": 6,
+   "grand_prix": "austria",
+   "strecke": "spielberg",
+   "streckenvariante": "spielberg-3",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": 0.264,
+    "michelin": -0.527
+   },
+   "differenz_pct": 0.791,
+   "grip_pct_schaetzung": 2.64,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": 1.032,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": 2.79,
+    "p_permutation": 0.035
+   },
+   "nass_verdacht": [],
+   "belastbar": true
+  },
+  {
+   "runde": 7,
+   "grand_prix": "monaco",
+   "strecke": "monaco",
+   "streckenvariante": "monaco-5",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": -0.514,
+    "michelin": 0.423
+   },
+   "differenz_pct": -0.937,
+   "grip_pct_schaetzung": -3.12,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": -1.186,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": -3.3,
+    "p_permutation": 0.054
+   },
+   "nass_verdacht": [],
+   "belastbar": true
+  },
+  {
+   "runde": 8,
+   "grand_prix": "canada",
+   "strecke": "montreal",
+   "streckenvariante": "montreal-5",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": 0.294,
+    "michelin": -0.441
+   },
+   "differenz_pct": 0.735,
+   "grip_pct_schaetzung": 2.45,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": 0.835,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": 2.59,
+    "p_permutation": 0.004
+   },
+   "nass_verdacht": [],
+   "belastbar": true
+  },
+  {
+   "runde": 9,
+   "grand_prix": "europe",
+   "strecke": "nurburgring",
+   "streckenvariante": "nurburgring-3",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": -0.281,
+    "michelin": -0.106
+   },
+   "differenz_pct": -0.175,
+   "grip_pct_schaetzung": -0.58,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": -0.193,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": -0.62,
+    "p_permutation": 0.297
+   },
+   "nass_verdacht": [],
+   "belastbar": false
+  },
+  {
+   "runde": 10,
+   "grand_prix": "france",
+   "strecke": "magny-cours",
+   "streckenvariante": "magny-cours-2",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": 0.261,
+    "michelin": 0.219
+   },
+   "differenz_pct": 0.042,
+   "grip_pct_schaetzung": 0.14,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": 0.143,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": 0.15,
+    "p_permutation": 0.768
+   },
+   "nass_verdacht": [],
+   "belastbar": false
+  },
+  {
+   "runde": 11,
+   "grand_prix": "great-britain",
+   "strecke": "silverstone",
+   "streckenvariante": "silverstone-7",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": -0.073,
+    "michelin": -1.234
+   },
+   "differenz_pct": 1.161,
+   "grip_pct_schaetzung": 3.87,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": 1.006,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": 4.09,
+    "p_permutation": 0.006
+   },
+   "nass_verdacht": [],
+   "belastbar": true
+  },
+  {
+   "runde": 12,
+   "grand_prix": "germany",
+   "strecke": "hockenheimring",
+   "streckenvariante": "hockenheimring-3",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": -0.428,
+    "michelin": 0.243
+   },
+   "differenz_pct": -0.672,
+   "grip_pct_schaetzung": -2.24,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": -0.549,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": -2.37,
+    "p_permutation": 0.015
+   },
+   "nass_verdacht": [],
+   "belastbar": true
+  },
+  {
+   "runde": 13,
+   "grand_prix": "hungary",
+   "strecke": "hungaroring",
+   "streckenvariante": "hungaroring-2",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": -0.78,
+    "michelin": -0.82
+   },
+   "differenz_pct": 0.04,
+   "grip_pct_schaetzung": 0.13,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": -0.16,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": 0.14,
+    "p_permutation": 0.924
+   },
+   "nass_verdacht": [],
+   "belastbar": false
+  },
+  {
+   "runde": 14,
+   "grand_prix": "belgium",
+   "strecke": "spa-francorchamps",
+   "streckenvariante": "spa-francorchamps-2",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": -3.928,
+    "michelin": -1.956
+   },
+   "differenz_pct": -1.972,
+   "grip_pct_schaetzung": -6.57,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": -1.701,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": -6.95,
+    "p_permutation": 0.113
+   },
+   "nass_verdacht": [
+    "Streuung 1.89 gegen Median 0.54"
+   ],
+   "belastbar": false
+  },
+  {
+   "runde": 15,
+   "grand_prix": "italy",
+   "strecke": "monza",
+   "streckenvariante": "monza-7",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": -0.222,
+    "michelin": 0.474
+   },
+   "differenz_pct": -0.696,
+   "grip_pct_schaetzung": -2.32,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": -0.682,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": -2.45,
+    "p_permutation": 0.041
+   },
+   "nass_verdacht": [],
+   "belastbar": true
+  },
+  {
+   "runde": 16,
+   "grand_prix": "united-states",
+   "strecke": "indianapolis",
+   "streckenvariante": "indianapolis-2",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": 0.184,
+    "michelin": 0.763
+   },
+   "differenz_pct": -0.579,
+   "grip_pct_schaetzung": -1.93,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": -0.729,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": -2.04,
+    "p_permutation": 0.104
+   },
+   "nass_verdacht": [],
+   "belastbar": false
+  },
+  {
+   "runde": 17,
+   "grand_prix": "japan",
+   "strecke": "suzuka",
+   "streckenvariante": "suzuka-1",
+   "sitzung": "Quali",
+   "effekt_pct": {
+    "bridgestone": -0.587,
+    "michelin": 0.259
+   },
+   "differenz_pct": -0.846,
+   "grip_pct_schaetzung": -2.82,
+   "teams_anzahl": {
+    "bridgestone": 6,
+    "michelin": 5
+   },
+   "teams": {
+    "bridgestone": [
+     "arrows",
+     "bar",
+     "ferrari",
+     "jordan",
+     "mclaren",
+     "sauber"
+    ],
+    "michelin": [
+     "benetton",
+     "jaguar",
+     "minardi",
+     "prost",
+     "williams"
+    ]
+   },
+   "differenz_ohne_top_pct": -1.116,
+   "rauschen": {
+    "se_pct": 0.284,
+    "z": -2.98,
+    "p_permutation": 0.035
+   },
+   "nass_verdacht": [],
+   "belastbar": true
+  }
+ ]
+}

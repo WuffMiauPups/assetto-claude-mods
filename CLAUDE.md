@@ -2,6 +2,16 @@
 
 Sammlung eigener Assetto-Corsa-Mods. Sprache mit dem Nutzer: Deutsch. Oberste Ordner sind Mod-Kategorien, darunter die einzelnen Mods, jede mit README (Ziel, Installation, Status).
 
+## Einstieg für eine neue Sitzung (Stand 2026-12-06)
+
+- Der Stand seit 2026-12-04 (Technik-Tricks, Flugschreiber, Regen-Recherche, 23 Commits) liegt auf dem Branch `claude/zen-goldberg-vwvl2k`, nicht auf `main`. Zuerst `git fetch` und prüfen, ob der Branch schon in `main` steckt; wenn nicht, dort weiterarbeiten oder den Nutzer nach dem Zusammenführen fragen
+- Im Spiel ist seit 2026-11-19 nichts Neues getestet. `Testlogs/` enthält noch keine Fahrt. Solange das so ist, nichts Weiteres auf Ungetestetes aufbauen
+- Reihenfolge beim Nutzer: 1. Flugschreiber installieren (`App Mods/flugschreiber/tools/install_app.py`), fünf Minuten fahren, `Testlogs einsammeln.bat`. Das klärt, ob die App ohne offenes Fenster läuft, Dateien schreiben darf, das CSP-Log lesen kann und ob `ac.getCarPhysics` Flügelwerte liefert. 2. Tests T1 bis T4 aus `Car Mods/f1-mod-fixes/TEST_technik.md`. 3. `reifen_bestand.py` und zwei Regenfahrten mit und ohne RARE (`AI Mods/04-lua-behaviour/README.md`). 4. Quali-Tests der Teamstärken
+- Nach der ersten Fahrt bei Claude: `auswertung.md` lesen, `fehler`-Zeilen in der `.jsonl` prüfen, Schwellen für Blockierer und Durchdreher (Schätzungen in `flugschreiber.lua`) an echten Daten nachstellen, `telemetrie.py --aero` gegen die Radlasten prüfen
+- Entscheidungen des Nutzers stehen in `Car Mods/f1-mod-fixes/PLAN_technik.md` (Quali-Bonus nur Mercedes-Motoren, Ferrari 2019 plus 20 PS bis Austin, Radstände bleiben vereinheitlicht). Wünsche ohne Plan (Wind, Grip-Aufbau, Gummi, Reifenabbau je Auto, neue KI) stehen als Tabelle in `AI Mods/04-lua-behaviour/README.md`
+- Arbeitsweise, vom Nutzer so gewünscht: Recherche mit mehreren Subagenten (Modell sonnet reicht) und danach ein Kritiker-Agent, der an den Quellen gegenprüft; dessen Bericht hat Vorrang. Subagenten committen nicht. Dem Nutzer widersprechen, wenn Daten dagegen sprechen, und eigene Fehler offen nennen
+- Ohne Spiel wird Lua mit `luaparser` (Syntax) und `lupa` (LuaJIT, nachgebaute `ac`/`physics`/`ui`) geprüft. Das Testgerüst lag nur im Arbeitsverzeichnis der Sitzung und ist nicht im Repo; "getestet" heißt in den READMEs deshalb immer "mit nachgebauten Werten"
+
 ## Umgebung des Nutzers
 
 - Assetto Corsa: `E:\SteamLibrary\steamapps\common\assettocorsa`
